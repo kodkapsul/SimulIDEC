@@ -1,0 +1,8 @@
+.DS_Store
+
+simulide_2/build_XX/.qmake.stash
+simulide_2/build_XX/Makefile
+simulide_2/build_XX/build/
+simulide_2/build_XX/executables/
+simulide_2/build_XX/qrc_application.cpp
+simulide_2/build_XX/ui_*.h

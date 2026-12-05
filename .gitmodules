@@ -1,0 +1,3 @@
+[submodule "qemu_simulide"]
+	path = qemu_simulide
+	url = https://github.com/Arcachofo/qemu_simulide.git
