@@ -158,7 +158,7 @@ void Interrupts::resetInts()
     m_pending = nullptr;
     m_running = nullptr;
 
-    for( std::string inte : m_intList.keys() ) m_intList.value( inte )->reset();
+    for( const auto& entry : m_intList ) entry.second->reset();
 }
 
 void Interrupts::runInterrupts()
@@ -216,7 +216,7 @@ void Interrupts::enableGlobal( uint8_t en )
 
 void Interrupts::remove()
 {
-    for( std::string inte : m_intList.keys() ) delete m_intList.value( inte );
+    for( const auto& entry : m_intList ) delete entry.second;
 }
 
 void Interrupts::addToPending( Interrupt* newInt )
@@ -258,5 +258,6 @@ void Interrupts::remFromPending( Interrupt* remInt )
 
 Interrupt* Interrupts::getInterrupt( std::string name )
 {
-    return m_intList.value( name );
+    auto it = m_intList.find( name );
+    return it == m_intList.end() ? nullptr : it->second;
 }

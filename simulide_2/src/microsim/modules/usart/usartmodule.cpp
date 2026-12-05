@@ -174,8 +174,8 @@ void UartTR::raiseInt( uint8_t data )
     if( m_interrupt ) m_interrupt->raise( /*data*/ );
 }
 
-void UartTR::setPins( QList<IoPin*> pinList )
+void UartTR::setPins( std::vector<IoPin*> pinList )
 {
     m_pinList = pinList;
-    m_ioPin = pinList.at(0);
+    m_ioPin = m_pinList.at(0);
 }

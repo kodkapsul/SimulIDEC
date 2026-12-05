@@ -16,7 +16,8 @@ ConfigWord::~ConfigWord(){}
 
 bool ConfigWord::setCfgWord( uint16_t addr, uint16_t data )
 {
-    if( m_cfgWords.contains( addr ) )
+    auto it = m_cfgWords.find( addr );
+    if( it != m_cfgWords.end() )
     {
         m_cfgWords[addr] = data;
         qDebug() <<"    Loaded Config Word at:"<<"0x"+QString::number( addr, 16 ).toUpper()<<" value = 0x"+QString::number( data, 16 ).toUpper();
@@ -27,7 +28,11 @@ bool ConfigWord::setCfgWord( uint16_t addr, uint16_t data )
 
 uint16_t ConfigWord::getCfgWord( uint16_t addr )
 {
-    if( addr ) return m_cfgWords.value( addr );
-    return m_cfgWords.values().first();
+    if( addr )
+    {
+        auto it = m_cfgWords.find( addr );
+        return it == m_cfgWords.end() ? 0 : it->second;
+    }
+    return m_cfgWords.begin()->second;
 }
 

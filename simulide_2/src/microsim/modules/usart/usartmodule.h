@@ -6,8 +6,7 @@
 #pragma once
 
 #include <string>
-
-#include<QList>
+#include <vector>
 
 #include "mcumodule.h"
 #include "e-element.h"
@@ -150,7 +149,7 @@ class UartTR : public McuModule, public eElement
 
         state_t state() { return m_state; }
 
-        void setPins( QList<IoPin*> pinList );
+        void setPins( std::vector<IoPin*> pinList );
         IoPin* getPin() { return m_ioPin; }
         IoPin** getPinPointer() { return &m_ioPin; }
 
@@ -159,7 +158,7 @@ class UartTR : public McuModule, public eElement
     protected:
         UsartModule* m_usart;
         IoPin* m_ioPin;
-        QList<IoPin*> m_pinList;
+        std::vector<IoPin*> m_pinList;
 
         uint8_t m_buffer;
         uint8_t m_data;

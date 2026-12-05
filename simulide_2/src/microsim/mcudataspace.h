@@ -5,8 +5,9 @@
 
 #pragma once
 
-#include <QMap>
+#include <map>
 #include <string>
+#include <unordered_map>
 #include <utility>
 #include <vector>
 
@@ -32,7 +33,7 @@ class DataSpace
 
         uint16_t getRegAddress( std::string reg );  // Get Reg address by name
         uint8_t* getReg( std::string reg );         // Get pointer to Reg data by name
-        bool     regExist( std::string reg ) { return m_regInfo.contains( reg ); }
+        bool     regExist( std::string reg ) { return m_regInfo.find( reg ) != m_regInfo.end(); }
 
         template<typename String>
         uint16_t getRegAddress( const String& reg )
@@ -48,11 +49,11 @@ class DataSpace
 
         RamTable* getRamTable() { return m_ramTable; }
 
-        QMap<std::string, uint8_t>*       bitMasks() { return &m_bitMasks; }
-        QMap<std::string, uint16_t>*      bitRegs() { return &m_bitRegs; }
-        QMap<std::string, regInfo_t>*     regInfo()  { return &m_regInfo; }
-        QHash<uint16_t, McuSignal*>* readSignals() { return &m_readSignals; }
-        QHash<uint16_t, McuSignal*>* writeSignals() { return &m_writeSignals; }
+        std::map<std::string, uint8_t>*       bitMasks() { return &m_bitMasks; }
+        std::map<std::string, uint16_t>*      bitRegs() { return &m_bitRegs; }
+        std::map<std::string, regInfo_t>*     regInfo()  { return &m_regInfo; }
+        std::unordered_map<uint16_t, McuSignal*>* readSignals() { return &m_readSignals; }
+        std::unordered_map<uint16_t, McuSignal*>* writeSignals() { return &m_writeSignals; }
 
         void setStatusBits( std::vector<std::string> bits ) { m_statusBits = std::move( bits ); }
         template<typename List>
@@ -78,11 +79,11 @@ class DataSpace
         std::vector<uint16_t> m_addrMap;           // Maps addresses in Data space
         std::vector<uint8_t>  m_regMask;           // Registers Write mask
 
-        QMap<std::string, regInfo_t> m_regInfo;    // Access Reg Info by register name
-        QHash<uint16_t, McuSignal*> m_readSignals; // Access read Reg Signals by Reg address
-        QHash<uint16_t, McuSignal*> m_writeSignals;// Access write Reg Signals by Reg address
-        QMap<std::string, uint8_t>  m_bitMasks;    // Access Bit mask by bit name
-        QMap<std::string, uint16_t> m_bitRegs;     // Access Reg. address by bit name
+        std::map<std::string, regInfo_t> m_regInfo; // Access Reg Info by register name
+        std::unordered_map<uint16_t, McuSignal*> m_readSignals; // Access read Reg Signals by Reg address
+        std::unordered_map<uint16_t, McuSignal*> m_writeSignals;// Access write Reg Signals by Reg address
+        std::map<std::string, uint8_t>  m_bitMasks; // Access Bit mask by bit name
+        std::map<std::string, uint16_t> m_bitRegs;  // Access Reg. address by bit name
 
         uint16_t m_sregAddr;                       // STATUS Reg Address
         std::vector<std::string> m_statusBits;

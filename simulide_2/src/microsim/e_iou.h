@@ -5,7 +5,8 @@
 
 #pragma once
 
-#include <QHash>
+#include <string>
+#include <unordered_map>
 
 #include "e-element.h"
 
@@ -18,13 +19,13 @@ class IoPin;
 class eIou : public eElement
 {
     public:
-        eIou( Mcu* comp, QString id );
+        eIou( Mcu* comp, std::string id );
         ~eIou();
 
         void reset();
 
-        IoPort* getIoPort( QString name );
-        IoPin*  getIoPin( QString pinName );
+        IoPort* getIoPort( std::string name );
+        IoPin*  getIoPin( std::string pinName );
 
         Mcu* component() { return m_component; }
         Cpu8bits* cpu()   { return m_cpu; }
@@ -36,5 +37,5 @@ class eIou : public eElement
 
         IoPin*  m_clkPin;
 
-        QHash<QString, IoPort*> m_ioPorts;  // Access ioPORTS by name
+        std::unordered_map<std::string, IoPort*> m_ioPorts;
 };

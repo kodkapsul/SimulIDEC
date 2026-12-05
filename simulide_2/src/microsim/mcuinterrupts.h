@@ -5,8 +5,9 @@
 
 #pragma once
 
+#include <QList>
 #include <QString>
-#include <QMap>
+
 #include <map>
 #include <string>
 
@@ -122,5 +123,5 @@ class Interrupts
         Interrupt* m_pending;  // First pending Interrupt (linked list)
         Interrupt* m_running;  // First running Interrupt (linked list)
 
-        QMap<std::string, Interrupt*> m_intList;     // Access Interrupts by name
+        std::map<std::string, Interrupt*> m_intList; // Access Interrupts by name
 };

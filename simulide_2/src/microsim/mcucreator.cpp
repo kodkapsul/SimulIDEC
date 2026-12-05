@@ -14,6 +14,7 @@
 #include <cstdlib>
 #include <limits>
 #include <sstream>
+#include <vector>
 
 #include "mcucreator.h"
 #include "circuitwidget.h"
@@ -134,6 +135,30 @@ int parseSignedOrZero( const std::string& value )
     int result = 0;
     parseSigned( value, result );
     return result;
+}
+
+std::vector<std::string> splitNames( const std::string& names, bool removeSpaces=false )
+{
+    std::string value = names;
+    if( removeSpaces )
+        value.erase( std::remove( value.begin(), value.end(), ' ' ), value.end() );
+
+    std::vector<std::string> result;
+    std::size_t start = 0;
+    while( start <= value.size() )
+    {
+        const std::size_t separator = value.find( ',', start );
+        result.push_back( value.substr( start, separator == std::string::npos
+                                                ? std::string::npos : separator-start ) );
+        if( separator == std::string::npos ) break;
+        start = separator + 1;
+    }
+    return result;
+}
+
+std::string valueOrEmpty( const std::vector<std::string>& values, std::size_t index )
+{
+    return index < values.size() ? values[index] : std::string();
 }
 
 double parseDoubleOrZero( const std::string& value )
@@ -363,7 +388,7 @@ int McuCreator::processFile( std::string fileName )
 
     if( root.hasAttribute("clkpin") )
     {
-        mcu->m_clkPin = mcu->getIoPin( root.attribute("clkpin") );
+        mcu->m_clkPin = mcu->getIoPin( root.attribute("clkpin").toStdString() );
     }
     return 0;
 }
@@ -389,7 +414,7 @@ void McuCreator::createCfgWord( QDomElement* e )
             //QString name = el.attribute("name");
             uint16_t addr  = parseUnsignedOrZero( el.attribute("address").toStdString(), 16 );
             uint16_t value = parseUnsignedOrZero( el.attribute("value").toStdString(), 16 );
-            cfgWord->m_cfgWords.insert( addr, value );
+            cfgWord->m_cfgWords[addr] = value;
         }
         node = node.nextSibling();
     }
@@ -555,7 +580,7 @@ void McuCreator::getRegisters( QDomElement* e, uint16_t offset )
                 mcu->m_addrMap.at(regAddr) = regAddr;
 
                 regInfo_t regInfo = { regAddr, resetVal/*, writeMask*/ };
-                mcu->m_regInfo.insert( regName, regInfo );
+                mcu->m_regInfo[regName] = regInfo;
 
                 if( !bits.empty() )                      // Create bitMasks
                 {
@@ -581,8 +606,8 @@ void McuCreator::getRegisters( QDomElement* e, uint16_t offset )
                             const std::string alias = bitName.substr( aliasStart,
                                 aliasSeparator == std::string::npos
                                     ? std::string::npos : aliasSeparator-aliasStart );
-                            mcu->m_bitMasks.insert( alias, 1<<i );
-                            mcu->m_bitRegs.insert( alias, regAddr );
+                            mcu->m_bitMasks[alias] = 1<<i;
+                            mcu->m_bitRegs[alias] = regAddr;
                             if( aliasSeparator == std::string::npos ) break;
                             aliasStart = aliasSeparator + 1;
                     }   }
@@ -664,7 +689,7 @@ void McuCreator::createIoPort( QDomElement* p )
     QString name = p->attribute("name");
 
     IoPort* port = new IoPort( name );
-    mcu->m_ioPorts.insert( name, port );
+    mcu->m_ioPorts[name.toStdString()] = port;
 
     port->createPins( m_mcuComp, p->attribute("pins"), 0xFFFFFFFF );
 }
@@ -689,7 +714,7 @@ void McuCreator::createMcuPort( QDomElement* p )
         }
         else port = new McuPort( mcu, portName );
     }
-    mcu->m_mcuPorts.insert( portName, port );
+    mcu->m_mcuPorts[portName] = port;
     mcu->m_modules.emplace_back( port );
 
     uint32_t pinMask=0xFFFFFFFF;
@@ -817,7 +842,7 @@ void McuCreator::createMcuPort( QDomElement* p )
         else if( el.tagName() == "extint" )
         {
             const std::string intName = el.attribute("name").toStdString();
-            Interrupt* inte = mcu->m_interrupts.m_intList.value( intName );
+            Interrupt* inte = mcu->m_interrupts.getInterrupt( intName );
 
             McuPin* pin = port->getPin( el.attribute("pin").toStdString() );
             if( pin ) pin->m_extInt = inte;
@@ -836,20 +861,6 @@ void McuCreator::createTimer( QDomElement* t )
     McuTimer* timer = nullptr;
     std::string timerName = t->attribute("name").toStdString();
     int type = parseSignedOrZero( t->attribute("type").toStdString() );
-    const auto splitNames = []( const std::string& names )
-    {
-        std::vector<std::string> result;
-        std::size_t start = 0;
-        while( start <= names.size() )
-        {
-            const std::size_t separator = names.find( ',', start );
-            result.push_back( names.substr( start, separator == std::string::npos
-                                                   ? std::string::npos : separator-start ) );
-            if( separator == std::string::npos ) break;
-            start = separator + 1;
-        }
-        return result;
-    };
 
     if     ( m_core == "8051" )   timer = new I51Timer( mcu, timerName );
     else if( m_core == "AVR" )    timer = AvrTimer::createTimer( mcu, timerName, type );
@@ -860,7 +871,7 @@ void McuCreator::createTimer( QDomElement* t )
     if( !timer ) { qDebug() << "Error creating Timer"
                             << QString::fromStdString( timerName ); return; }
 
-    mcu->m_timerList.insert( timerName, timer );
+    mcu->m_timerList[timerName] = timer;
     mcu->m_modules.emplace_back( timer );
 
     setConfigRegs( t, timer );
@@ -1133,9 +1144,9 @@ void McuCreator::createUsart( QDomElement* u )
             {
                 setConfigRegs( &el, trUnit );
 
-                QStringList pinNames = el.attribute( "pin" ).split(",");
-                QList<IoPin*> pinList;
-                for( QString pinName : pinNames ) pinList.append( mcu->getIoPin( pinName ) );
+                const std::vector<std::string> pinNames = splitNames( el.attribute( "pin" ).toStdString() );
+                std::vector<IoPin*> pinList;
+                for( const std::string& pinName : pinNames ) pinList.push_back( mcu->getIoPin( pinName ) );
                 trUnit->setPins( pinList );
 
                 if( el.hasAttribute("enable") )
@@ -1154,20 +1165,6 @@ void McuCreator::createAdc( QDomElement* e )
     McuAdc* adc = nullptr;
     const std::string name = e->attribute( "name" ).toStdString();
     int type = parseSignedOrZero( e->attribute("type").toStdString() );
-    const auto splitNames = []( const std::string& names )
-    {
-        std::vector<std::string> result;
-        std::size_t start = 0;
-        while( start <= names.size() )
-        {
-            const std::size_t separator = names.find( ',', start );
-            result.push_back( names.substr( start, separator == std::string::npos
-                                                   ? std::string::npos : separator-start ) );
-            if( separator == std::string::npos ) break;
-            start = separator + 1;
-        }
-        return result;
-    };
 
     if     ( m_core == "AVR" )   adc = AvrAdc::createAdc( mcu, name, type );
     else if( m_core == "Pic14")  adc = PicAdc::createAdc( mcu, name, type );
@@ -1345,9 +1342,9 @@ void McuCreator::createTwi( QDomElement* e )
     setInterrupt( e->attribute("interrupt").toStdString(), m_twi );
     setPrescalers( e->attribute("prescalers").toStdString(), m_twi );
 
-    QStringList pins = e->attribute("pins").remove(" ").split(",");
-    m_twi->setSdaPin( mcu->getIoPin( pins.value(0) ) );
-    m_twi->setSclPin( mcu->getIoPin( pins.value(1) ) );
+    const std::vector<std::string> pins = splitNames( e->attribute("pins").toStdString(), true );
+    m_twi->setSdaPin( mcu->getIoPin( valueOrEmpty( pins, 0 ) ) );
+    m_twi->setSclPin( mcu->getIoPin( valueOrEmpty( pins, 1 ) ) );
 }
 
 void McuCreator::createSpi( QDomElement* e )
@@ -1383,11 +1380,11 @@ void McuCreator::createSpi( QDomElement* e )
     setInterrupt(  e->attribute("interrupt").toStdString() , m_spi );
     setPrescalers( e->attribute("prescalers").toStdString(), m_spi );
 
-    QStringList pins = e->attribute("pins").remove(" ").split(",");
-    m_spi->setMosiPin( mcu->getIoPin( pins.value(0) ) );
-    m_spi->setMisoPin( mcu->getIoPin( pins.value(1) ) );
-    m_spi->setSckPin(  mcu->getIoPin( pins.value(2) ) );
-    m_spi->setSsPin(   mcu->getIoPin( pins.value(3) ) );
+    const std::vector<std::string> pins = splitNames( e->attribute("pins").toStdString(), true );
+    m_spi->setMosiPin( mcu->getIoPin( valueOrEmpty( pins, 0 ) ) );
+    m_spi->setMisoPin( mcu->getIoPin( valueOrEmpty( pins, 1 ) ) );
+    m_spi->setSckPin(  mcu->getIoPin( valueOrEmpty( pins, 2 ) ) );
+    m_spi->setSsPin(   mcu->getIoPin( valueOrEmpty( pins, 3 ) ) );
 }
 
 void McuCreator::createTcp( QDomElement* e )
@@ -1428,9 +1425,9 @@ void McuCreator::createUsi( QDomElement* e )
     }*/
 
     setInterrupt( e->attribute("interrupt").toStdString() , usi );
-    usi->m_startInte = mcu->m_interrupts.m_intList.value( "USISTA" );
+    usi->m_startInte = mcu->m_interrupts.getInterrupt( "USISTA" );
 
-    usi->setPins( e->attribute("pins").remove(" ") );
+    usi->setPins( e->attribute("pins").toStdString() );
 }
 
 void McuCreator::createWdt( QDomElement* e )
@@ -1546,15 +1543,17 @@ void McuCreator::createInterrupt( QDomElement* el )
     else                         iv = new Interrupt( intName, intVector, mcu );
     if( !iv ) return;
 
-    mcu->m_interrupts.m_intList.insert( intName, iv );
+    mcu->m_interrupts.m_intList[intName] = iv;
     iv->m_interrupts = &(mcu->m_interrupts);
 
     const std::string enable = el->attribute("enable").toStdString();
     if( !enable.empty() ) watchBitNames( enable, R_WRITE, iv, &Interrupt::enableFlag, mcu );
 
     const std::string intFlag = el->attribute("flag").toStdString();
-    iv->m_flagMask = mcu->m_bitMasks.value( intFlag );
-    iv->m_flagReg  = mcu->m_bitRegs.value( intFlag );
+    auto flagMask = mcu->m_bitMasks.find( intFlag );
+    iv->m_flagMask = flagMask == mcu->m_bitMasks.end() ? 0 : flagMask->second;
+    auto flagReg = mcu->m_bitRegs.find( intFlag );
+    iv->m_flagReg = flagReg == mcu->m_bitRegs.end() ? 0 : flagReg->second;
 
     const std::string intPrio = el->attribute("priority").toStdString();
     uint parsedPrio = 0;
@@ -1585,7 +1584,7 @@ void McuCreator::createInterrupt( QDomElement* el )
     }
     if( el->hasAttribute("pin") )
     {
-        iv->m_intPin = mcu->getIoPin( el->attribute("pin") );
+        iv->m_intPin = mcu->getIoPin( el->attribute("pin").toStdString() );
     }
     if( el->hasAttribute("wakeup") )
     {
@@ -1597,7 +1596,7 @@ void McuCreator::createInterrupt( QDomElement* el )
 void McuCreator::setInterrupt( std::string intName, McuModule* module )
 {
     if( intName.empty() ) return;
-    Interrupt* inte = mcu->m_interrupts.m_intList.value( intName );
+    Interrupt* inte = mcu->m_interrupts.getInterrupt( intName );
     if( !inte ) qDebug() << "    Error: Interrupt not found: " << QString::fromStdString( intName ) << Qt::endl;
     module->setInterrupt( inte );
 }

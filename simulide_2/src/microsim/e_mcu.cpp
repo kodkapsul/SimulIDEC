@@ -21,7 +21,7 @@
 
 eMcu* eMcu::m_pSelf = nullptr;
 
-eMcu::eMcu( Mcu* comp, QString id )
+eMcu::eMcu( Mcu* comp, std::string id )
     : DataSpace()
     , eIou( comp, id )
     , m_interrupts( this )
@@ -73,8 +73,8 @@ void eMcu::reset()
     cyclesDone = 0;
 
     for( McuModule* module : m_modules  ) { module->reset(); module->sleep(-1 ); }
-    for( IoPort*    ioPort : m_ioPorts  ) ioPort->reset();
-    for( McuPort*  mcuPort : m_mcuPorts ) mcuPort->reset();
+    for( const auto& ioPort : m_ioPorts ) ioPort.second->reset();
+    for( const auto& entry : m_mcuPorts ) entry.second->reset();
 
     m_interrupts.resetInts();
     DataSpace::initialize();
@@ -82,7 +82,7 @@ void eMcu::reset()
     if( m_cpu ) m_cpu->reset(); // Must be after all modules reset
     else qDebug() << "ERROR: eMcu::reset NULL Cpu";
 
-    for( McuPort* mcuPort : m_mcuPorts ) mcuPort->readPort( 0 ); // Update Pin Input register
+    for( const auto& entry : m_mcuPorts ) entry.second->readPort( 0 ); // Update Pin Input register
 
     if( !m_saveEepr )
         for( uint i=0; i<m_romSize; ++i ) setRomValue( i, 0xFF );
@@ -235,14 +235,16 @@ void eMcu::setEeprom( QVector<int>* eep )
 
 McuTimer* eMcu::getTimer( std::string name )
 {
-    McuTimer* timer = m_timerList.value( name );
+    auto it = m_timerList.find( name );
+    McuTimer* timer = it == m_timerList.end() ? nullptr : it->second;
     if( !timer ) qDebug() << "ERROR: NULL Timer:"<< QString::fromStdString( name );
     return timer;
 }
 
 McuPort* eMcu::getMcuPort( std::string name )
 {
-    McuPort* port = m_mcuPorts.value( name );
+    auto it = m_mcuPorts.find( name );
+    McuPort* port = it == m_mcuPorts.end() ? nullptr : it->second;
     /// if( !port ) qDebug() << "ERROR: NULL Port:"<< name;
     return port;
 }
@@ -252,8 +254,9 @@ McuPin* eMcu::getMcuPin( std::string pinName )
     if( pinName.empty() ) return nullptr;
     McuPin* pin = nullptr;
 
-    for( McuPort* port : m_mcuPorts )
+    for( const auto& entry : m_mcuPorts )
     {
+        McuPort* port = entry.second;
         pin = port->getPin( pinName );
         if( pin ) break;
     }
@@ -262,13 +265,14 @@ McuPin* eMcu::getMcuPin( std::string pinName )
     return pin;
 }
 
-IoPin*  eMcu::getIoPin( QString pinName )
+IoPin*  eMcu::getIoPin( std::string pinName )
 {
-    if( pinName.isEmpty() || pinName == "0" ) return nullptr;
+    if( pinName.empty() || pinName == "0" ) return nullptr;
     IoPin* pin = eIou::getIoPin( pinName );
 
     if( !pin ) pin = getMcuPin( pinName );
-    if( !pin ) qDebug() << "ERROR: eMcu::getIoPin NULL Pin:"<< pinName;
+    if( !pin ) qDebug() << "ERROR: eMcu::getIoPin NULL Pin:"
+                        << QString::fromStdString( pinName );
     return pin;
 }
 

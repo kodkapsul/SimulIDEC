@@ -71,7 +71,7 @@ Component* Mcu::construct( QString type, QString id )
 
 Mcu::Mcu( QString type, QString id, QString device )
    : Chip( type, id, device )
-   , m_eMcu( this, id )
+   , m_eMcu( this, id.toStdString() )
 {
     qDebug() << "        Initializing"<<id;
 
@@ -308,8 +308,8 @@ void Mcu::setupMcu()
     setPackage( m_packageList.keys().at( 0 ) );
 
     QStringList regNames;
-    for( const std::string& regName : m_eMcu.m_regInfo.keys() )
-        regNames.append( QString::fromStdString( regName ) );
+    for( const auto& entry : m_eMcu.m_regInfo )
+        regNames.append( QString::fromStdString( entry.first ) );
     m_eMcu.getRamTable()->setRegisters( regNames );
     setUiFreq( m_uiFreq );
 }
@@ -662,7 +662,7 @@ Pin* Mcu::addPin( QString id, QString type, QString label,
         pin = m_resetPin;
         m_resetPol = type.startsWith("!") ;
     }
-    else pin = m_eMcu.getIoPin( id ); // I/O Port
+    else pin = m_eMcu.getIoPin( id.toStdString() ); // I/O Port
 
     if( !pin ) return nullptr;
 

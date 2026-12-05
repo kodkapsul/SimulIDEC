@@ -21,21 +21,21 @@ void watchRegister( uint16_t addr, int write
 
     if( write )
     {
-        McuSignal* regSignal = mcu->writeSignals()->value( addr );
-        if( !regSignal )
+        auto& signalMap = *mcu->writeSignals();
+        auto signalIt = signalMap.find( addr );
+        if( signalIt == signalMap.end() )
         {
-            regSignal = new McuSignal;
-            mcu->writeSignals()->insert( addr, regSignal );
+            signalIt = signalMap.emplace( addr, new McuSignal ).first;
         }
-        regSignal->connect( inst, func, mask );
+        signalIt->second->connect( inst, func, mask );
     }else{
-        McuSignal* regSignal = mcu->readSignals()->value( addr );
-        if( !regSignal )
+        auto& signalMap = *mcu->readSignals();
+        auto signalIt = signalMap.find( addr );
+        if( signalIt == signalMap.end() )
         {
-            regSignal = new McuSignal;
-            mcu->readSignals()->insert( addr, regSignal );
+            signalIt = signalMap.emplace( addr, new McuSignal ).first;
         }
-        regSignal->connect( inst, func, mask  );
+        signalIt->second->connect( inst, func, mask  );
     }
 }
 
@@ -52,11 +52,12 @@ void watchRegNames( std::string regNames, int write
         const std::size_t separator = regNames.find( ',', start );
         const std::string reg = regNames.substr( start, separator == std::string::npos
                                                         ? std::string::npos : separator-start );
-        if( !mcu->regInfo()->contains( reg ) )
+        auto regIt = mcu->regInfo()->find( reg );
+        if( regIt == mcu->regInfo()->end() )
         {
             qDebug() << "ERROR: Register not found: " << QString::fromStdString( reg );
         }else{
-            uint16_t addr = mcu->regInfo()->value( reg ).address;
+            uint16_t addr = regIt->second.address;
             watchRegister( addr, write, inst, func, mcu );
         }
         if( separator == std::string::npos ) break;
@@ -90,7 +91,8 @@ void watchBitNames( std::string bitNames, int write
     }
     const uint8_t bitMask = getBitMask( bitList, mcu );
 
-    const uint16_t regAddr = mcu->bitRegs()->value( bitList.front() );
+    auto regIt = mcu->bitRegs()->find( bitList.front() );
+    const uint16_t regAddr = regIt == mcu->bitRegs()->end() ? 0 : regIt->second;
 
     if( regAddr )
         watchRegister( regAddr, write, inst, func, mcu, bitMask );

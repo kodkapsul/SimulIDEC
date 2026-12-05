@@ -19,6 +19,11 @@
 
 #pragma once
 
+#include <QString>
+
+#include <string>
+#include <vector>
+
 #include "cpu8bits.h"
 #include "e-element.h"
 
@@ -37,7 +42,7 @@ class ULA_ZX48k : public Cpu8bits, public eElement
 
         virtual int getIntReg( QString reg ) override;
 
-        QString type() { return m_types.at((int)m_type); }
+        QString type() { return QString::fromStdString( m_types.at((int)m_type) ); }
         void setType( QString producer );
 
         bool isScreen() { return m_isSrceen; }
@@ -46,7 +51,7 @@ class ULA_ZX48k : public Cpu8bits, public eElement
     private:
         enum eType { ula5c102e = 0, ula5c112e, ula6c001e6, ula6c001e7, ula6c011e };
         eType m_type;
-        QStringList m_types;
+        std::vector<std::string> m_types;
 
         void setParameters(eType type);
         void clk7FallingEdge();

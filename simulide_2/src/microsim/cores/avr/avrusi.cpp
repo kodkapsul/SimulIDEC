@@ -4,6 +4,9 @@
  ***( see copyright.txt file at root folder )*******************************/
 
 #include <QDebug>
+#include <QString>
+
+#include <algorithm>
 
 #include "avrusi.h"
 #include "e_mcu.h"
@@ -223,18 +226,28 @@ void AvrUsi::toggleClock()
     writeBitsToReg( m_CKbit, !getRegBitsBool( m_CKbit ), m_mcu );
 }
 
-void AvrUsi::setPins( QString pinStr ) // "DO,DI,USCK"
+void AvrUsi::setPins( std::string pinStr ) // "DO,DI,USCK"
 {
-    QStringList pins = pinStr.split(",");
-    if( pins.size() < 3 ){ qDebug() << "AvrUsi::setPins Error:" << pinStr; return; }
+    pinStr.erase( std::remove( pinStr.begin(), pinStr.end(), ' ' ), pinStr.end() );
 
-    QString DIpin = pins.value(1);
-    QString CKpin = pins.value(2);
+    const std::string::size_type doEnd = pinStr.find( ',' );
+    const std::string::size_type diEnd = doEnd == std::string::npos
+                                       ? std::string::npos : pinStr.find( ',', doEnd + 1 );
+    if( diEnd == std::string::npos ){
+        qDebug() << "AvrUsi::setPins Error:" << QString::fromStdString( pinStr );
+        return;
+    }
 
-    m_DOpin = m_mcu->getMcuPin( pins.value(0) );
-    m_DIpin = m_mcu->getMcuPin( DIpin );
-    m_CKpin = m_mcu->getMcuPin( CKpin );
+    const std::string doPin = pinStr.substr( 0, doEnd );
+    const std::string diPin = pinStr.substr( doEnd + 1, diEnd - doEnd - 1 );
+    const std::string::size_type ckEnd = pinStr.find( ',', diEnd + 1 );
+    const std::string ckPin = pinStr.substr( diEnd + 1,
+                                             ckEnd == std::string::npos ? std::string::npos : ckEnd - diEnd - 1 );
 
-    m_DIbit = getRegBits( DIpin, m_mcu );
-    m_CKbit = getRegBits( CKpin, m_mcu );
+    m_DOpin = m_mcu->getMcuPin( doPin );
+    m_DIpin = m_mcu->getMcuPin( diPin );
+    m_CKpin = m_mcu->getMcuPin( ckPin );
+
+    m_DIbit = getRegBits( diPin, m_mcu );
+    m_CKbit = getRegBits( ckPin, m_mcu );
 }

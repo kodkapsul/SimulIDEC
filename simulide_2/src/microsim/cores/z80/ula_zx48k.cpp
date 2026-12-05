@@ -18,6 +18,10 @@
  ***************************************************************************/
 
 #include <QDebug>
+#include <QStringList>
+
+#include <algorithm>
+#include <iterator>
 
 #include "ula_zx48k.h"
 #include "display.h"
@@ -53,12 +57,13 @@ ULA_ZX48k::ULA_ZX48k( eMcu* mcu )
     m_type = ula6c001e7;                                            // default type
     setParameters(m_type);
 
-    m_types = QStringList() // initialization list of types
-        <<"ULA 5C102E"
-        <<"ULA 5C112E"
-        <<"ULA 6C001E6"
-        <<"ULA 6C001E7"
-        <<"ULA 6C011E";
+    m_types = {
+        "ULA 5C102E",
+        "ULA 5C112E",
+        "ULA 6C001E6",
+        "ULA 6C001E7",
+        "ULA 6C011E"
+    };
 
    createWatcher();
 
@@ -93,8 +98,12 @@ ULA_ZX48k::ULA_ZX48k( eMcu* mcu )
     m_dmaPort0 = m_dmaPort->getPinN(0);
     m_kbPort0  = m_kbPort->getPinN(0);
 
+    QStringList typeNames;
+    for( const std::string& type : m_types )
+        typeNames.append( QString::fromStdString( type ) );
+
     mcu->component()->addProperty( QObject::tr("Main"),
-        new StrProp <ULA_ZX48k>("Type", QObject::tr("Type"), m_types.join(",")
+        new StrProp <ULA_ZX48k>("Type", QObject::tr("Type"), typeNames.join(",")
                                , this, &ULA_ZX48k::type, &ULA_ZX48k::setType, 0, "enum" ) );
 
     mcu->component()->addProperty( QObject::tr("Main"),
@@ -117,7 +126,8 @@ int ULA_ZX48k::getIntReg( QString reg ) // Called by Mcu Monitor to get Integer 
 
 void ULA_ZX48k::setType( QString type ) // Setter for type
 {
-    int p = m_types.indexOf( type );
+    auto it = std::find( m_types.begin(), m_types.end(), type.toStdString() );
+    int p = it == m_types.end() ? -1 : static_cast<int>( std::distance( m_types.begin(), it ) );
     m_type = (eType)p;
 
     // When the type of ULA is changed then set default frequency of that type

@@ -8,7 +8,7 @@
 #include "ioport.h"
 #include "watcher.h"
 
-eIou::eIou( Mcu* comp, QString id )
+eIou::eIou( Mcu* comp, std::string id )
     : eElement( id )
 {
     m_component = comp;
@@ -18,20 +18,20 @@ eIou::eIou( Mcu* comp, QString id )
 }
 eIou::~eIou(){}
 
-IoPort* eIou::getIoPort( QString name )
+IoPort* eIou::getIoPort( std::string name )
 {
-    IoPort* port = m_ioPorts.value( name );
-    return port;
+    auto port = m_ioPorts.find( name );
+    return port == m_ioPorts.end() ? nullptr : port->second;
 }
 
-IoPin* eIou::getIoPin( QString pinName )
+IoPin* eIou::getIoPin( std::string pinName )
 {
-    if( pinName.isEmpty() ) return nullptr;
+    if( pinName.empty() ) return nullptr;
     IoPin* pin = nullptr;
 
-    for( IoPort* port : m_ioPorts )
+    for( const auto& ioPort : m_ioPorts )
     {
-        pin = port->getPin( pinName );
+        pin = ioPort.second->getPin( QString::fromStdString( pinName ) );
         if( pin ) break;
     }
     return pin;

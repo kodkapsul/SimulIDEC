@@ -14,7 +14,8 @@ uint8_t getBitMask( std::vector<std::string> bitList, DataSpace* mcu ) // Get ma
     for( std::string bitName : bitList )
     {
         bitName.erase( std::remove( bitName.begin(), bitName.end(), ' ' ), bitName.end() );
-        bitMask |= mcu->bitMasks()->value( bitName );
+        auto it = mcu->bitMasks()->find( bitName );
+        if( it != mcu->bitMasks()->end() ) bitMask |= it->second;
     }
     return bitMask;
 }
@@ -41,7 +42,8 @@ regBits_t getRegBits( std::string bitNames, DataSpace* mcu ) // Get a set of bit
         if( mask & 1 ) break;
         mask >>= 1;
     }
-    regBits.regAddr = mcu->bitRegs()->value( bitList.front() );
+    auto regIt = mcu->bitRegs()->find( bitList.front() );
+    regBits.regAddr = regIt == mcu->bitRegs()->end() ? 0 : regIt->second;
     uint8_t* ram = mcu->getRam();
     regBits.reg = ram + regBits.regAddr;
 

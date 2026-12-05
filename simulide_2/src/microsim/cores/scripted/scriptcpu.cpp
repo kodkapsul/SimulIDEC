@@ -575,17 +575,15 @@ void ScriptCpu::writeROM( uint addr, int v ) { if( addr < m_mcu->romSize() ) m_m
 
 IoPort* ScriptCpu::getPort( const string portName )
 {
-    QString name = QString::fromStdString( portName );
-    IoPort* port = m_mcu->getIoPort( name );
-    if( !port ) qDebug() << "Error: ScriptCpu::getPort Port"<< name << "Doesn't exist";
+    IoPort* port = m_mcu->getIoPort( portName );
+    if( !port ) qDebug() << "Error: ScriptCpu::getPort Port"<< QString::fromStdString( portName ) << "Doesn't exist";
     return port;
 }
 
 IoPin* ScriptCpu::getPin( const string pinName )
 {
-    QString name = QString::fromStdString( pinName );
-    IoPin* pin = m_mcu->getIoPin( name );
-    if( !pin ) qDebug() << "Error: ScriptCpu::getPin Pin"<< name << "Doesn't exist";
+    IoPin* pin = m_mcu->getIoPin( pinName );
+    if( !pin ) qDebug() << "Error: ScriptCpu::getPin Pin"<< QString::fromStdString( pinName ) << "Doesn't exist";
     return pin;
 }
 

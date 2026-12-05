@@ -6,6 +6,9 @@
 #ifndef MCS65CPU_H
 #define MCS65CPU_H
 
+#include <map>
+#include <string>
+
 #include "mcs65interface.h"
 #include "iopin.h"
 
@@ -110,7 +113,7 @@ class Mcs65Cpu : public Mcs65Interface
         IoPin* m_soPin;
         IoPin* m_dbePin;
 
-        QMap<QString, uint8_t*> m_cpuRegs;
+        std::map<std::string, uint8_t*> m_cpuRegs;
 
         uint8_t m_P;   // status
         uint8_t m_SP;

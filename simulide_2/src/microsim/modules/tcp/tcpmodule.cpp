@@ -29,8 +29,9 @@ TcpModule::~TcpModule()
 
 void TcpModule::initialize()
 {
-    for( tcpConnection_t* conn : m_tcpConnections )
+    for( const auto& entry : m_tcpConnections )
     {
+        tcpConnection_t* conn = entry.second;
         conn->socket->disconnectFromHost();
         conn->socket->waitForDisconnected( 1000 );
         conn->socket->deleteLater();
@@ -41,8 +42,9 @@ void TcpModule::initialize()
 
 void TcpModule::updateStep()
 {
-    for( tcpConnection_t* conn : m_tcpConnections )
+    for( const auto& entry : m_tcpConnections )
     {
+        tcpConnection_t* conn = entry.second;
         switch( conn->action ) {
             case tcpNone: break;
             case tcpConnect:
@@ -77,15 +79,17 @@ void TcpModule::updateStep()
 
 void TcpModule::closeSocket( int link )
 {
-    if( !m_tcpConnections.contains( link ) ) return;
-    tcpConnection_t* conn = m_tcpConnections.value( link );
+    auto it = m_tcpConnections.find( link );
+    if( it == m_tcpConnections.end() ) return;
+    tcpConnection_t* conn = it->second;
     conn->action = tcpClose;
 }
 
 void TcpModule::sendMsg( QString msg, int link )
 {
-    if( !m_tcpConnections.contains( link ) ) return;
-    tcpConnection_t* conn = m_tcpConnections.value( link );
+    auto it = m_tcpConnections.find( link );
+    if( it == m_tcpConnections.end() ) return;
+    tcpConnection_t* conn = it->second;
     QTcpSocket* tcpSocket = conn->socket;
 
     if( tcpSocket->state() == QAbstractSocket::ConnectedState )
@@ -100,9 +104,10 @@ void TcpModule::sendMsg( QString msg, int link )
 
 void TcpModule::connectTo( int link, QString host, int port )
 {
-    if( m_tcpConnections.contains( link ) )
+    auto it = m_tcpConnections.find( link );
+    if( it != m_tcpConnections.end() )
     {
-        tcpConnection_t* conn = m_tcpConnections.value( link );
+        tcpConnection_t* conn = it->second;
         conn->action = tcpConnect;
     }else{
         QTcpSocket* tcpSocket = new QTcpSocket();
@@ -114,7 +119,7 @@ void TcpModule::connectTo( int link, QString host, int port )
         conn->number = link;
         conn->action = tcpConnect;
 
-        m_tcpConnections[link] = conn;
+        m_tcpConnections.emplace( link, conn );
 
         QObject::connect( tcpSocket, &QTcpSocket::connected   , [=](){ tcpConnected(link); });
         QObject::connect( tcpSocket, &QTcpSocket::disconnected, [=](){ tcpDisconnected(link); });
@@ -127,19 +132,25 @@ void TcpModule::connectTo( int link, QString host, int port )
 void TcpModule::tcpConnected( int link )
 {
     if( !m_debug ) return;
-    tcpConnection_t* conn = m_tcpConnections.value( link );
+    auto it = m_tcpConnections.find( link );
+    if( it == m_tcpConnections.end() ) return;
+    tcpConnection_t* conn = it->second;
     qDebug() << "TcpModule - Socket"<<link<<"Connected to"<<conn->host<<conn->port;
 }
 void TcpModule::tcpDisconnected( int link )
 {
     if( !m_debug ) return;
-    tcpConnection_t* conn = m_tcpConnections.value( link );
+    auto it = m_tcpConnections.find( link );
+    if( it == m_tcpConnections.end() ) return;
+    tcpConnection_t* conn = it->second;
     qDebug() << "TcpModule - Socket"<<link<<"Disconnected from"<<conn->host<<conn->port;
 }
 
 void TcpModule::tcpReadyRead( int link )
 {
-    tcpConnection_t* conn = m_tcpConnections.value( link );
+    auto it = m_tcpConnections.find( link );
+    if( it == m_tcpConnections.end() ) return;
+    tcpConnection_t* conn = it->second;
 
     QString msg = conn->socket->readAll();
     received( msg, link ) ;

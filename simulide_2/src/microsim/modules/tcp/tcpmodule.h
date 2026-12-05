@@ -5,9 +5,8 @@
 
 #pragma once
 
+#include <map>
 #include <string>
-
-#include <QMap>
 
 #include "e-element.h"
 #include "updatable.h"
@@ -55,5 +54,5 @@ class TcpModule : public eElement, public Updatable, public TransModule
 
         bool m_debug;
 
-        QMap<int, tcpConnection_t*> m_tcpConnections;
+        std::map<int, tcpConnection_t*> m_tcpConnections;
 };

@@ -21,11 +21,11 @@ DataSpace::DataSpace()
 
 DataSpace::~DataSpace()
 {
-    for( uint16_t addr : m_readSignals.keys() )
-        delete m_readSignals.value( addr );
+    for( const auto& entry : m_readSignals )
+        delete entry.second;
 
-    for( uint16_t addr : m_writeSignals.keys() )
-        delete m_writeSignals.value( addr );
+    for( const auto& entry : m_writeSignals )
+        delete entry.second;
 
     m_readSignals.clear();
     m_writeSignals.clear();
@@ -38,9 +38,9 @@ void DataSpace::initialize()
 
     for( uint i=0; i<m_dataMem.size(); i++ ) writeReg( i, 0, false );
 
-    for( const std::string& regName : m_regInfo.keys() )  // Set Registers Reset Values
+    for( const auto& entry : m_regInfo )  // Set Registers Reset Values
     {
-        regInfo_t regInfo = m_regInfo.value(regName);
+        const regInfo_t& regInfo = entry.second;
         if( regInfo.resetVal != 0 )
         {
             writeReg( regInfo.address, regInfo.resetVal, false );
@@ -52,9 +52,10 @@ void DataSpace::initialize()
 uint8_t DataSpace::readReg( uint16_t addr )
 {
     uint8_t v = m_dataMem[addr];
-    McuSignal* regSignal = m_readSignals.value( addr );
-    if( regSignal )
+    auto signalIt = m_readSignals.find( addr );
+    if( signalIt != m_readSignals.end() )
     {
+        McuSignal* regSignal = signalIt->second;
         m_regOverride = -1;
         regSignal->emitValue( v );
         if( m_regOverride >= 0 ) v = (uint8_t)m_regOverride; // Value overriden in callback
@@ -71,9 +72,10 @@ void DataSpace::writeReg( uint16_t addr, uint8_t v, bool masked )
         if( addr < m_regMask.size() ) mask = m_regMask[addr];
         if( mask != 0xFF && mask != 0x00 ) v = (m_dataMem[addr] & ~mask) | (v & mask);
     }
-    McuSignal* regSignal = m_writeSignals.value( addr );
-    if( regSignal )
+    auto signalIt = m_writeSignals.find( addr );
+    if( signalIt != m_writeSignals.end() )
     {
+        McuSignal* regSignal = signalIt->second;
         m_regOverride = -1;
         regSignal->emitValue( v );
         if( m_regOverride >= 0 ) v = (uint8_t)m_regOverride; // Value overriden in callback
@@ -83,26 +85,24 @@ void DataSpace::writeReg( uint16_t addr, uint8_t v, bool masked )
 
 uint16_t DataSpace::getRegAddress( std::string reg )// Get Reg address by name
 {
-    uint16_t addr = 65535;
-    if( m_regInfo.contains( reg ) ) addr = m_regInfo.value( reg ).address;
-    else
-    {
-        std::transform( reg.begin(), reg.end(), reg.begin(),
-                        []( unsigned char c ){ return std::toupper( c ); } );
-        if( m_regInfo.contains( reg ) ) addr = m_regInfo.value( reg ).address;
-    }
+    auto it = m_regInfo.find( reg );
+    if( it != m_regInfo.end() ) return it->second.address;
 
-    return addr;
+    std::transform( reg.begin(), reg.end(), reg.begin(),
+                    []( unsigned char c ){ return std::toupper( c ); } );
+    it = m_regInfo.find( reg );
+    return it == m_regInfo.end() ? 65535 : it->second.address;
 }
 
 uint8_t* DataSpace::getReg( std::string reg )  // Get pointer to Reg data by name
 {
-    if( !m_regInfo.contains( reg ) )
+    auto it = m_regInfo.find( reg );
+    if( it == m_regInfo.end() )
     {
         qDebug() << "Warning: Register not found:" << QString::fromStdString( reg ) <<"\n";
         return nullptr;
     }
-    return &m_dataMem[m_regInfo.value( reg ).address];
+    return &m_dataMem[it->second.address];
 }
 
 uint8_t DataSpace::getRamValue( int address ) // Read RAM from Mcu Monitor

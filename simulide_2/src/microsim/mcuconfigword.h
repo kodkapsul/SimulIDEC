@@ -5,8 +5,8 @@
 
 #pragma once
 
-#include <QHash>
 #include <string>
+#include <unordered_map>
 
 #include "stdstring.h"
 
@@ -29,5 +29,5 @@ class ConfigWord
         std::string m_name;
         eMcu*   m_mcu;
 
-        QHash<uint16_t, uint16_t> m_cfgWords; // Config words
+        std::unordered_map<uint16_t, uint16_t> m_cfgWords; // Config words
 };

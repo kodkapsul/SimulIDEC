@@ -4,6 +4,7 @@
  ***( see copyright.txt file at root folder )*******************************/
 
 #include <QDebug>
+#include <QStringList>
 
 #include "mcs65core.h"
 #include "e_mcu.h"
@@ -16,14 +17,17 @@ Mcs65Cpu::Mcs65Cpu( eMcu* mcu )
 {
     // CPU registers to show in Monitor
 
-    m_cpuRegs.insert("P" , &m_P  );
-    m_cpuRegs.insert("S" , &m_SP );
-    m_cpuRegs.insert("A" , &m_Ac );
-    m_cpuRegs.insert("IR", &m_IR );
-    m_cpuRegs.insert("X" , &m_rX );
-    m_cpuRegs.insert("Y" , &m_rY );
+    m_cpuRegs.emplace( "P", &m_P );
+    m_cpuRegs.emplace( "S", &m_SP );
+    m_cpuRegs.emplace( "A", &m_Ac );
+    m_cpuRegs.emplace( "IR", &m_IR );
+    m_cpuRegs.emplace( "X", &m_rX );
+    m_cpuRegs.emplace( "Y", &m_rY );
     //m_rI = NULL;
-    m_watcher->setRegisters( m_cpuRegs.keys() );
+    QStringList registers;
+    for( const auto& reg : m_cpuRegs )
+        registers.append( QString::fromStdString( reg.first ) );
+    m_watcher->setRegisters( registers );
 
     // <register name="P"  addr="0x05" bits="C,Z,I,D,B,1,V,N" reset="00110100" mask="11011111" />
     m_STATUS = &m_P;
@@ -59,12 +63,8 @@ Mcs65Cpu::~Mcs65Cpu() {}
 
 int Mcs65Cpu::getIntReg( QString reg )
 {
-    if( m_cpuRegs.contains( reg ) )
-    {
-        uint8_t* regPtr = m_cpuRegs.value( reg );
-        return *regPtr;
-    }
-    return -1;
+    auto regPtr = m_cpuRegs.find( reg.toStdString() );
+    return regPtr == m_cpuRegs.end() ? -1 : *regPtr->second;
 }
 
 QString Mcs65Cpu::getStrReg( QString reg ) // Called by Mcu Monitor to get String values

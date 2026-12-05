@@ -30,7 +30,7 @@ class AvrUsi : public McuModule, public eElement
         virtual void configureB( uint8_t ) override;
         virtual void callBack() override; // Called at Timer0 Compare Match
 
-        void setPins( QString pinStr );
+        void setPins( std::string pinStr );
 
     private:
         inline void stepCounter();

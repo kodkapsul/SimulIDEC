@@ -17,6 +17,11 @@
  *                                                                         *
  ***************************************************************************/
 
+#include <QStringList>
+
+#include <algorithm>
+#include <iterator>
+
 #include "z80core.h"
 #include "z80cycles.h"
 #include "mcupin.h"
@@ -105,16 +110,21 @@ Z80Core::Z80Core( eMcu* mcu )
     m_busacPin  = mcu->getIoPin("BUSAK");
     m_resetPin  = mcu->getIoPin("RESET");
 
-    m_producers = QStringList()
-        << "Zilog"
-        << "NEC"
-        << "ST";
+    m_producers = {
+        "Zilog",
+        "NEC",
+        "ST"
+    };
+
+    QStringList producerNames;
+    for( const std::string& producer : m_producers )
+        producerNames.append( QString::fromStdString( producer ) );
 
     mcu->component()->addPropGroup( { QObject::tr("Cpu"), {
         //new BoolProp  <Z80Core>( "Ext_Clock", tr("External clock source"), "", this, &Z80Core::extClkEnabled, &Z80Core::enableExtClk ),
         //new DoubProp  <Z80Core>( "Frequency", tr("Frequency"), "MHz" , this, &Z80Core::freq, &Z80Core::setFreq ),
 
-        new StrProp <Z80Core>("Producer", QObject::tr("Producer"), m_producers.join(",")
+        new StrProp <Z80Core>("Producer", QObject::tr("Producer"), producerNames.join(",")
                               , this, &Z80Core::producer , &Z80Core::setProducer,0,"enum" ),
 
         new BoolProp<Z80Core>("CMOS", QObject::tr("CMOS"), ""
@@ -2205,7 +2215,8 @@ inline void Z80Core::otxx()
 
 void Z80Core::setProducer( QString producer )
 {
-    int p = m_producers.indexOf( producer ); // getEnumIndex( producer );
+    auto it = std::find( m_producers.begin(), m_producers.end(), producer.toStdString() );
+    int p = it == m_producers.end() ? -1 : static_cast<int>( std::distance( m_producers.begin(), it ) );
     m_producer = (eProducer)p;
 }
 void Z80Core::setCmos( bool cmos ) { m_cmos = cmos; }// Setter for CMOS or NMOS version

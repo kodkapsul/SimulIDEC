@@ -5,7 +5,7 @@
 
 #pragma once
 
-#include <QMap>
+#include <map>
 #include <string>
 
 #include "e_iou.h"
@@ -50,7 +50,7 @@ class eMcu : public DataSpace, public eIou
         friend class Mcu;
 
     public:
-        eMcu( Mcu* comp, QString id );
+        eMcu( Mcu* comp, std::string id );
         ~eMcu();
 
  static eMcu* self() { return m_pSelf; }
@@ -110,7 +110,7 @@ class eMcu : public DataSpace, public eIou
         McuPin* getMcuPin( const String& pinName )
         { return getMcuPin( simulator::toStdString( pinName ) ); }
 
-        IoPin*  getIoPin( QString pinName );
+        IoPin*  getIoPin( std::string pinName );
 
         McuWdt* watchDog() { return m_wdt; }
         McuVref* vrefModule();
@@ -153,8 +153,8 @@ class eMcu : public DataSpace, public eIou
         std::vector<TransModule*> m_transModules;
 
 
-        QMap<std::string, McuTimer*> m_timerList;// Access TIMERS by name
-        QMap<std::string, McuPort*>  m_mcuPorts; // Access PORTS by name
+        std::map<std::string, McuTimer*> m_timerList;// Access TIMERS by name
+        std::map<std::string, McuPort*>  m_mcuPorts; // Access PORTS by name
         ConfigWord* m_cfgWord;
         McuSleep*   m_sleepModule;
         McuVref*    m_vrefModule;
