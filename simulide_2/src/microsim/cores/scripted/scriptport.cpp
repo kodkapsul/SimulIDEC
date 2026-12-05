@@ -8,7 +8,7 @@
 #include "mcupin.h"
 
 ScriptPort::ScriptPort( eMcu* mcu, std::string name )
-          : ScriptBase( QString::fromStdString( mcu->getId()+"-"+name ) )
+          : ScriptBase( mcu->getId()+"-"+name )
           , McuPort( mcu, name )
 {
 }
@@ -37,13 +37,4 @@ void ScriptPort::reset()
 void ScriptPort::setExtIntTrig( int pinNumber, int trig )
 {
     m_pins[pinNumber]->setExtIntTrig( trig );
-}
-
-void ScriptPort::setScript( QString script )
-{
-    ScriptBase::setScript( script );
-
-    /*m_configureA = evalFunc("configureA");
-    m_configureB = evalFunc("configureB");
-    m_configureC = evalFunc("configureC");*/
 }

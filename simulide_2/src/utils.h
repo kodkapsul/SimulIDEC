@@ -6,6 +6,7 @@
 #pragma once
 
 #include <cmath>
+#include <string>
 #include <QList>
 
 class QDomDocument;
@@ -71,7 +72,9 @@ QString findFile( QString dir, QString fileName );
 //---------------------------------------------------
 
 QDomDocument fileToDomDoc( QString fileName, QString caller );
+QDomDocument fileToDomDoc( const std::string& fileName, const std::string& caller );
 QString      fileToString( QString fileName, QString caller );
+std::string  fileToString( const std::string& fileName, const std::string& caller );
 QStringList  fileToStringList( QString fileName, QString caller );
 QByteArray   fileToByteArray( QString fileName, QString caller );
 

@@ -6,16 +6,15 @@
 #pragma once
 
 #include <QWidget>
+#include <string>
 
 #include "updatable.h"
 #include "e-element.h"
 
-#include "scriptarray.h"
-
 class DisplayArea : public QWidget, public Updatable, public eElement
 {
     public:
-        DisplayArea( uint width, uint height, QString name, QWidget* parent );
+        DisplayArea( uint width, uint height, const std::string& name, QWidget* parent );
         ~DisplayArea();
 
         virtual void initialize() override;

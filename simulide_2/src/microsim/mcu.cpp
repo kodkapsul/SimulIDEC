@@ -656,7 +656,7 @@ void Mcu::setLinkedValue( double v, int i )
 
 void Mcu::setLinkedString( QString str, int i )
 {
-    if( m_scriptCpu ) m_scriptCpu->setLinkedStr( str, i );
+    if( m_scriptCpu ) m_scriptCpu->setLinkedStr( str.toStdString(), i );
 }
 
 Pin* Mcu::addPin( QString id, QString type, QString label,

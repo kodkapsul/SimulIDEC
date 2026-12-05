@@ -22,7 +22,7 @@
 
 PlotBase::PlotBase( QString type, QString id )
         : Component( type, id )
-        , ScriptBase( id )
+        , ScriptBase( id.toStdString() )
 {
     m_graphical = true;
     m_bufferSize = 600000;
@@ -265,7 +265,7 @@ void PlotBase::updateConds( QString conds )
         conds.replace( "ch"+n+"h", m_condTo.value("ch"+n+"h") );
         conds.replace( "ch"+n+"f", m_condTo.value("ch"+n+"f") );
     }
-    m_script = "void pause() { pb.m_pause = "+conds+";}";
+    m_script = "void pause() { pb.m_pause = "+conds.toStdString()+";}";
     /// qDebug() << m_script <<endl;
     int r = ScriptBase::compileScript();
     if( r < 0 ) { qDebug() << "PlotBase::updateConds Failed to compile expression:"<<conds; return; }

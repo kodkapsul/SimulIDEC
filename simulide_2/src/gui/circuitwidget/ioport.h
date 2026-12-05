@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <string>
 #include <vector>
 
 #include "iopin.h"
@@ -22,6 +23,7 @@ class IoPort :public eElement
         friend class McuCreator;
 
     public:
+        explicit IoPort( const std::string& name );
         IoPort( QString name );
         ~IoPort();
 
@@ -53,9 +55,10 @@ class IoPort :public eElement
         void trigger( uint n=0 );
         void addSequence( CScriptArray* t );
 
+        void createPins( Component* comp, const std::string& pins, uint32_t pinMask );
         void createPins( Component* comp, QString pins, uint32_t pinMask );
 
- static QStringList registerScript( asIScriptEngine* engine );
+ static std::vector<std::string> registerScript( asIScriptEngine* engine );
 
     protected:
 

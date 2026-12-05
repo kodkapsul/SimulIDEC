@@ -8,6 +8,7 @@
 #include "scriptbase.h"
 #include "iopin.h"
 #include "mcu8bits.h"
+#include <map>
 
 using namespace std;
 
@@ -31,20 +32,22 @@ class ScriptCpu : public ScriptBase, public Mcu8bits
         virtual void extClock( bool clkState ) override;
         virtual void updateStep() override;
 
-        virtual void setScriptFile( QString scriptFile, bool compile=true ) override;
         virtual int compileScript() override;
 
+        void command( const std::string& c );
         virtual void command( QString c ) override;
         void toConsole( string r );
         void showValue( string r );
 
         void addCpuReg( string name, string type );
         void addCpuVar( string name, string type );
+        int getIntReg( const std::string& reg );
+        std::string getStrReg( const std::string& reg );
         virtual int getIntReg( QString reg ) override;
         virtual QString getStrReg( QString ) override;
 
         void setLinkedVal( double v, int i=0 );                       // Called from C++
-        void setLinkedStr( QString s, int i );                        // Called from C++
+        void setLinkedStr( const std::string& s, int i );
 
         void RETI();
         virtual void INTERRUPT( uint vector ) override;
@@ -53,12 +56,14 @@ class ScriptCpu : public ScriptBase, public Mcu8bits
         void mouseRelease( int x, int y, int button );
         void mouseMoved  ( int x, int y );
 
-        QStringList getTypes() { return m_types; }
-        QMap<QString, QStringList> getMemberWords() { return m_memberWords; }
+        const std::vector<std::string>& getTypes() const { return m_types; }
+        const std::map<std::string, std::vector<std::string>>& getMemberWords() const
+        { return m_memberWords; }
 
     protected:
         void setPeriferals( std::vector<ScriptPerif*> p);
-        ComProperty* addProperty( QString name, QString label, QString type, QString unit );
+        ComProperty* addProperty( const std::string& name, const std::string& label,
+                                  const std::string& type, const std::string& unit );
         QString getProp( ComProperty* p );
         void setProp( ComProperty* p, QString val );
 
@@ -118,15 +123,14 @@ class ScriptCpu : public ScriptBase, public Mcu8bits
         asIScriptContext* m_extClockCtx;
 
         std::vector<ComProperty*> m_scriptProps;
-        QMap<QString, QString> m_propFunctions;
-        QMap<QString, asIScriptFunction*> m_propGetters;
-        QMap<QString, asIScriptFunction*> m_propSetters;
+        std::map<std::string, asIScriptFunction*> m_propGetters;
+        std::map<std::string, asIScriptFunction*> m_propSetters;
 
-        QStringList m_types;
-        QMap<QString, QStringList> m_typeWords;
-        QMap<QString, QStringList> m_memberWords;
+        std::vector<std::string> m_types;
+        std::map<std::string, std::vector<std::string>> m_typeWords;
+        std::map<std::string, std::vector<std::string>> m_memberWords;
 
-        QString m_value;
+        std::string m_value;
 
         std::vector<ScriptPerif*> m_periferals;
 };

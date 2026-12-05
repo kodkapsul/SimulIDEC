@@ -66,7 +66,7 @@ int asDebugger::compile( bool )
     }
     m_device = static_cast<ScriptCpu*>( mcu->cpu() );
     m_device->setDebugger( this );
-    m_device->setScriptFile( m_firmware, false );
+    m_device->setScriptFile( m_firmware.toStdString(), false );
     int r = m_device->compileScript();
     if( r == 0 )
     {

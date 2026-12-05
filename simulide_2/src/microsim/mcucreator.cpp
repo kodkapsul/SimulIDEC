@@ -4,14 +4,13 @@
  ***( see copyright.txt file at root folder )*******************************/
 
 #include <QDomDocument>
-#include <QFileInfo>
 #include <QDebug>
-#include <QObject>
 #include <math.h>
 #include <algorithm>
 #include <cctype>
 #include <cerrno>
 #include <cstdlib>
+#include <filesystem>
 #include <limits>
 #include <sstream>
 #include <vector>
@@ -177,7 +176,7 @@ bool McuCreator::m_console;
 
 std::string McuCreator::m_core;
 std::string McuCreator::m_CompName;
-std::string McuCreator::m_basePath;
+std::filesystem::path McuCreator::m_basePath;
 std::string McuCreator::m_txRegName;
 Mcu*    McuCreator::m_mcuComp = nullptr;
 eMcu*   McuCreator::mcu = nullptr;
@@ -201,10 +200,22 @@ int McuCreator::createMcu( Mcu* mcuComp, std::string name )
     m_spi = nullptr;
 
     mcu = &(mcuComp->m_eMcu);
-    QFileInfo dataFile( mcuComp->m_dataFile );
-    m_basePath = dataFile.absolutePath().toStdString();
+#ifdef Q_OS_WIN
+    std::filesystem::path dataFile = mcuComp->m_dataFile.toStdWString();
+#else
+    std::filesystem::path dataFile = std::filesystem::u8path( mcuComp->m_dataFile.toStdString() );
+#endif
+    std::error_code pathError;
+    dataFile = std::filesystem::absolute( dataFile, pathError );
+    if( pathError )
+    {
+        qDebug() << "McuCreator::createMcu: Could not resolve path for:"
+                 << mcuComp->m_dataFile;
+        return 1;
+    }
 
-    int error = processFile( dataFile.fileName().toStdString() );
+    m_basePath = dataFile.parent_path();
+    int error = processFile( dataFile.filename().u8string() );
 
     if( error == 0 ) m_mcuComp->setupMcu();
 
@@ -213,8 +224,8 @@ int McuCreator::createMcu( Mcu* mcuComp, std::string name )
 
 int McuCreator::processFile( std::string fileName )
 {
-    fileName = m_basePath+"/"+fileName;
-    QDomDocument domDoc = fileToDomDoc( QString::fromStdString( fileName ), "McuCreator::processFile" );
+    fileName = (m_basePath / std::filesystem::u8path( fileName )).u8string();
+    QDomDocument domDoc = fileToDomDoc( fileName, "McuCreator::processFile" );
     if( domDoc.isNull() ) return 1;
 
     QDomElement root = domDoc.documentElement();
@@ -320,7 +331,7 @@ int McuCreator::processFile( std::string fileName )
                 if( part == "propertygroup" )  // Properties in .mcu file
                 {
                     SubCircuit* subC = Circuit::self()->getSubcircuit();
-                    QString group = e.attribute("name");
+                    const std::string group = e.attribute("name").toStdString();
 
                     std::vector<ComProperty*> mcuProps;
                     std::vector<ComProperty*> subProps;
@@ -332,12 +343,12 @@ int McuCreator::processFile( std::string fileName )
 
                         if( el.tagName() == "property" )
                         {
-                            QString name  = el.attribute("name");
-                            QString label = el.attribute("label");
-                            QString type  = el.attribute("type");
-                            QString unit  = el.attribute("unit");
+                            const std::string name = el.attribute("name").toStdString();
+                            std::string label = el.attribute("label").toStdString();
+                            const std::string type = el.attribute("type").toStdString();
+                            const std::string unit = el.attribute("unit").toStdString();
 
-                            if( label.isEmpty() ) label = name;
+                            if( label.empty() ) label = name;
 
                             ComProperty* p = cpu->addProperty( name, label, type, unit );
 
@@ -350,30 +361,23 @@ int McuCreator::processFile( std::string fileName )
                     if( pg ){
                         for( ComProperty* p : mcuProps ) m_mcuComp->addProperty( group, p );
                     }
-                    else{
-                        QList<ComProperty*> properties;
-                        for( ComProperty* property : mcuProps ) properties.append( property );
-                        m_mcuComp->addPropGroup( {group, properties, 0} );
-                    }
+                    else m_mcuComp->addPropGroup( group, mcuProps );
 
                     if( subC ){
                         pg = subC->getPropGroup( group );
                         if( pg ){
                             for( ComProperty* p : subProps ) subC->addProperty( group, p/*, false*/ ); // If false properties are saved but not set at circuit open
                         }
-                        else{
-                            QList<ComProperty*> properties;
-                            for( ComProperty* property : subProps ) properties.append( property );
-                            subC->addPropGroup( {group, properties, 0}/*, false*/ );
-                        }
+                        else subC->addPropGroup( group, subProps );
                     }
                 }
                 node = node.nextSibling();
             }
             cpu->setPeriferals( m_scriptPerif );
 
-            cpu->setScriptFile( QString::fromStdString( m_basePath )
-                               +"/"+root.attribute("script") );
+            cpu->setScriptFile(
+                (m_basePath / std::filesystem::u8path(
+                    root.attribute("script").toStdString() )).u8string() );
         }
         else mcu->m_cpu = new Mcu8bits( mcu );
 
@@ -559,7 +563,7 @@ void McuCreator::getRegisters( QDomElement* e, uint16_t offset )
             if( regAddr >= mcu->m_ramSize )
             {
                 qDebug() << "McuCreator::getRegisters  ERROR creating Register"
-                         << QString::fromStdString( regName );
+                         << regName.c_str();
                 qDebug() << "dataMemSize  = " << mcu->m_ramSize;
                 qDebug() << "Register Address = " << regAddr<<"\n";
             }
@@ -573,7 +577,7 @@ void McuCreator::getRegisters( QDomElement* e, uint16_t offset )
                     if( regAddr >= mcu->m_regMask.size() )
                     {
                         qDebug() << "McuCreator::getRegisters  ERROR creating Register Mask"
-                                 << QString::fromStdString( regName );
+                                 << regName.c_str();
                         qDebug() << "regMask Size  = " << mcu->m_regMask.size();
                         qDebug() << "Register Address = " << regAddr<<"\n";
                     }
@@ -693,12 +697,12 @@ void McuCreator::createIntOsc( QDomElement* p )
 
 void McuCreator::createIoPort( QDomElement* p )
 {
-    QString name = p->attribute("name");
+    const std::string name = p->attribute("name").toStdString();
 
     IoPort* port = new IoPort( name );
-    mcu->m_ioPorts[name.toStdString()] = port;
+    mcu->m_ioPorts[name] = port;
 
-    port->createPins( m_mcuComp, p->attribute("pins"), 0xFFFFFFFF );
+    port->createPins( m_mcuComp, p->attribute("pins").toStdString(), 0xFFFFFFFF );
 }
 
 void McuCreator::createMcuPort( QDomElement* p )
@@ -716,8 +720,9 @@ void McuCreator::createMcuPort( QDomElement* p )
         {
             port = new ScriptPort( mcu, portName );
             ScriptPort* sPort = (ScriptPort*)port;
-            sPort->setScriptFile( QString::fromStdString( m_basePath )
-                                 +"/"+p->attribute("script"));
+            sPort->setScriptFile(
+                (m_basePath / std::filesystem::u8path(
+                    p->attribute("script").toStdString() )).u8string() );
         }
         else port = new McuPort( mcu, portName );
     }
@@ -875,8 +880,7 @@ void McuCreator::createTimer( QDomElement* t )
     else if( m_core == "Pic14" )  timer = PicTimer::createTimer( mcu, timerName, type );
     else if( m_core == "Pic14e" ) timer = PicTimer::createTimer( mcu, timerName, type );
 
-    if( !timer ) { qDebug() << "Error creating Timer"
-                            << QString::fromStdString( timerName ); return; }
+    if( !timer ) { qDebug() << "Error creating Timer" << timerName.c_str(); return; }
 
     mcu->m_timerList[timerName] = timer;
     mcu->m_modules.emplace_back( timer );
@@ -1420,13 +1424,13 @@ void McuCreator::createUsi( QDomElement* e )
 
     /*    if(  e->hasAttribute("dataregs") )
     {
-        QString dataReg = e->attribute("dataregs");
+        const std::string dataReg = e->attribute("dataregs").toStdString();
         usi->m_dataReg = mcu->getReg( dataReg );
         watchRegNames( dataReg, R_WRITE, usi, &AvrUsi::writeSpiReg, mcu );
     }
     if(  e->hasAttribute("statusreg") )
     {
-        QString statReg = e->attribute("statusreg");
+        const std::string statReg = e->attribute("statusreg").toStdString();
         usi->m_statusReg = mcu->getReg( statReg );
         watchRegNames( statReg, R_WRITE, usi, &AvrUsi::writeStatus, mcu );
     }*/
@@ -1473,7 +1477,7 @@ void McuCreator::createSleep( QDomElement* e )
 
 void McuCreator::createDisplay( QDomElement* e )
 {
-    QString name = e->attribute("name");
+    const std::string name = e->attribute("name").toStdString();
 
     int width  = parseSignedOrZero( e->attribute("width").toStdString() );
     int height = parseSignedOrZero( e->attribute("height").toStdString() );
@@ -1481,7 +1485,7 @@ void McuCreator::createDisplay( QDomElement* e )
     DisplayArea* display = nullptr;
     if( m_core == "scripted" )
     {
-        ScriptDisplay* d = new ScriptDisplay( width, height, name, nullptr );
+        ScriptDisplay* d = new ScriptDisplay( width, height, name );
         m_scriptPerif.push_back( d );
         display = d;
     }
@@ -1604,7 +1608,7 @@ void McuCreator::setInterrupt( std::string intName, McuModule* module )
 {
     if( intName.empty() ) return;
     Interrupt* inte = mcu->m_interrupts.getInterrupt( intName );
-    if( !inte ) qDebug() << "    Error: Interrupt not found: " << QString::fromStdString( intName ) << Qt::endl;
+    if( !inte ) qDebug() << "    Error: Interrupt not found: " << intName.c_str() << Qt::endl;
     module->setInterrupt( inte );
 }
 

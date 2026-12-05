@@ -6,6 +6,9 @@
 #pragma once
 
 #include <QPlainTextEdit>
+#include <map>
+#include <string>
+#include <vector>
 
 #include "compbase.h"
 
@@ -56,7 +59,9 @@ class CodeEditor : public QPlainTextEdit, public CompBase
 
         void addKeyWords( QStringList words );
         void setFunctions( QStringList words );
+        void setMemberWords( const std::map<std::string, std::vector<std::string>>& mb );
         void setMemberWords( QMap<QString, QStringList> mb );
+        void setExtraTypes( const std::vector<std::string>& types );
         void setExtraTypes( QStringList types );
 
         void setSyntaxFile( QString file );

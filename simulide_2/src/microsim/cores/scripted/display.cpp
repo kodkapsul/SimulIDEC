@@ -9,7 +9,7 @@
 #include "display.h"
 #include "simulator.h"
 
-DisplayArea::DisplayArea( uint w, uint h, QString name, QWidget* parent )
+DisplayArea::DisplayArea( uint w, uint h, const std::string& name, QWidget* parent )
            : QWidget( parent )
            , Updatable()
            , eElement( name )
@@ -27,6 +27,7 @@ DisplayArea::DisplayArea( uint w, uint h, QString name, QWidget* parent )
 
     Simulator::self()->addToUpdateList( this );
 }
+
 DisplayArea::~DisplayArea(){}
 
 void DisplayArea::initialize()

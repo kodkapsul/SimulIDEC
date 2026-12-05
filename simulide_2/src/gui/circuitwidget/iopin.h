@@ -6,6 +6,8 @@
 #pragma once
 
 #include <QColor>
+#include <string>
+#include <vector>
 
 #include "pin.h"
 #include "e-element.h"
@@ -89,7 +91,7 @@ class IoPin : public Pin, public eElement
         double getCurrent() override;
         bool hasCurrent() override { return m_pinMode != source; }
 
- static QStringList registerScript( asIScriptEngine* engine );
+ static std::vector<std::string> registerScript( asIScriptEngine* engine );
 
     protected:
         void contextMenuEvent( QGraphicsSceneContextMenuEvent* event ) override;

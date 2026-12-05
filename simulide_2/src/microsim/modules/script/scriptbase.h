@@ -5,7 +5,8 @@
 
 #pragma once
 
-#include <QString>
+#include <filesystem>
+#include <string>
 
 #include "angelscript.h"
 #include "as_jit.h"
@@ -18,15 +19,15 @@ class asCJITCompiler;
 class ScriptBase : public eElement
 {
     public:
-        ScriptBase( QString name );
+        ScriptBase( const std::string& name );
         ~ScriptBase();
 
         void MessageCallback( const asSMessageInfo* msg );
 
         virtual int compileScript();
 
-        virtual void setScriptFile( QString scriptFile, bool compile=true );
-        virtual void setScript( QString script );
+        void setScriptFile( const std::string& scriptFile, bool compile=true );
+        void setScript( const std::string& script );
 
         asIScriptEngine*  engine()  { return m_aEngine; }
         asIScriptContext* context() { return m_context; }
@@ -41,13 +42,13 @@ class ScriptBase : public eElement
 
     protected:
         void printError( asIScriptContext* context );
-        int compileSection( QString sriptFile, QString text );
+        int compileSection( const std::string& scriptFile, const std::string& text );
 
         int m_status;
 
-        QString m_script;
-        QString m_scriptFile;
-        QString m_scriptFolder;
+        std::string m_script;
+        std::string m_scriptFile;
+        std::filesystem::path m_scriptFolder;
 
         asCJITCompiler* m_jit;
         asIScriptEngine* m_aEngine;

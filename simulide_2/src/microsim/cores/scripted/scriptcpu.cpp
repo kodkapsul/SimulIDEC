@@ -3,7 +3,8 @@
  *                                                                         *
  ***( see copyright.txt file at root folder )*******************************/
 
-#include <QDebug>
+#include <cstdio>
+#include <cstdlib>
 
 #include "scriptcpu.h"
 #include "angelscript.h"
@@ -23,7 +24,7 @@
 
 
 ScriptCpu::ScriptCpu( eMcu* mcu )
-         : ScriptBase( QString::fromStdString( mcu->getId()+"-ScriptCpu" ) )
+         : ScriptBase( mcu->getId()+"-ScriptCpu" )
          , Mcu8bits( mcu )
 {
     m_watcher  = nullptr;
@@ -64,108 +65,102 @@ ScriptCpu::ScriptCpu( eMcu* mcu )
     m_aEngine->RegisterObjectType("eElement", 0, asOBJ_REF | asOBJ_NOCOUNT );
     m_aEngine->RegisterGlobalProperty("eElement element", this );
 
-    m_typeWords.insert("IoPort" , IoPort::registerScript( m_aEngine ) );
-    m_typeWords.insert("IoPin"  , IoPin::registerScript( m_aEngine ) );
-    QStringList mcuPortWords;
-    for( const string& word : McuPort::registerScript( m_aEngine ) )
-        mcuPortWords << QString::fromStdString( word );
-    m_typeWords.insert("McuPort", mcuPortWords );
-    QStringList mcuPinWords;
-    for( const string& word : McuPin::registerScript( m_aEngine ) )
-        mcuPinWords << QString::fromStdString( word );
-    m_typeWords.insert("McuPin" , mcuPinWords );
+    m_typeWords["IoPort"] = IoPort::registerScript( m_aEngine );
+    m_typeWords["IoPin"] = IoPin::registerScript( m_aEngine );
+    m_typeWords["McuPort"] = McuPort::registerScript( m_aEngine );
+    m_typeWords["McuPin"] = McuPin::registerScript( m_aEngine );
 
-    m_types = m_typeWords.keys();
-    m_types.append("array");
+    for( const auto& entry : m_typeWords ) m_types.push_back( entry.first );
+    m_types.push_back( "array" );
 
-    QStringList memberList;
+    std::vector<std::string> memberList;
 
-    memberList << "addCpuReg( string name, string type )";
+    memberList.push_back( "addCpuReg( string name, string type )" );
     m_aEngine->RegisterObjectMethod("ScriptCpu", "void addCpuReg(string n, string t)"
                                    , asMETHODPR( ScriptCpu, addCpuReg, (string, string), void)
                                    , asCALL_THISCALL );
 
-    memberList << "addCpuVar( string name, string type )";
+    memberList.push_back( "addCpuVar( string name, string type )" );
     m_aEngine->RegisterObjectMethod("ScriptCpu", "void addCpuVar( string n, string t )"
                                    , asMETHODPR( ScriptCpu, addCpuVar, (string, string), void)
                                    , asCALL_THISCALL );
 
-    memberList << "toConsole( string message )";
+    memberList.push_back( "toConsole( string message )" );
     m_aEngine->RegisterObjectMethod("ScriptCpu", "void toConsole( string r )"
                                    , asMETHODPR( ScriptCpu, toConsole, (string), void)
                                    , asCALL_THISCALL );
 
-    memberList << "showValue( string property )";
+    memberList.push_back( "showValue( string property )" );
     m_aEngine->RegisterObjectMethod("ScriptCpu", "void showValue( string r )"
                                    , asMETHODPR( ScriptCpu, showValue, (string), void)
                                    , asCALL_THISCALL );
 
-    memberList << "addEvent( uint time )";
+    memberList.push_back( "addEvent( uint time )" );
     m_aEngine->RegisterObjectMethod("ScriptCpu", "void addEvent(uint64 t)"
                                    , asMETHODPR( ScriptCpu, addEvent, (uint64_t), void)
                                    , asCALL_THISCALL );
 
-    memberList << "cancelEvents()";
+    memberList.push_back( "cancelEvents()" );
     m_aEngine->RegisterObjectMethod("ScriptCpu", "void cancelEvents()"
                                    , asMETHOD( ScriptCpu, cancelEvents )
                                    , asCALL_THISCALL );
 
-    memberList << "circTime()";
+    memberList.push_back( "circTime()" );
     m_aEngine->RegisterObjectMethod("ScriptCpu", "uint64 circTime()"
                                    , asMETHODPR( ScriptCpu, circTime, (), uint64_t)
                                    , asCALL_THISCALL );
 
-    memberList << "readPGM( uint address )";
+    memberList.push_back( "readPGM( uint address )" );
     m_aEngine->RegisterObjectMethod("ScriptCpu", "int readPGM(uint n)"
                                    , asMETHODPR( ScriptCpu, readPGM, (uint), int)
                                    , asCALL_THISCALL );
 
-    memberList << "writePGM( uint address, int value )";
+    memberList.push_back( "writePGM( uint address, int value )" );
     m_aEngine->RegisterObjectMethod("ScriptCpu", "void writePGM(uint a, int v)"
                                    , asMETHODPR( ScriptCpu, writePGM, (uint, int), void)
                                    , asCALL_THISCALL );
 
-    memberList << "readRAM( uint address )";
+    memberList.push_back( "readRAM( uint address )" );
     m_aEngine->RegisterObjectMethod("ScriptCpu", "int readRAM(uint n)"
                                    , asMETHODPR( ScriptCpu, readRAM, (uint), int)
                                    , asCALL_THISCALL );
 
-    memberList << "writeRAM( uint address, int value )";
+    memberList.push_back( "writeRAM( uint address, int value )" );
     m_aEngine->RegisterObjectMethod("ScriptCpu", "void writeRAM(uint a, int v)"
                                    , asMETHODPR( ScriptCpu, writeRAM, (uint, int), void)
                                    , asCALL_THISCALL );
 
-    memberList << "readROM( uint address )";
+    memberList.push_back( "readROM( uint address )" );
     m_aEngine->RegisterObjectMethod("ScriptCpu", "int readROM(uint n)"
                                    , asMETHODPR( ScriptCpu, readROM, (uint), int)
                                    , asCALL_THISCALL );
 
-    memberList << "writeROM( uint address, int value )";
+    memberList.push_back( "writeROM( uint address, int value )" );
     m_aEngine->RegisterObjectMethod("ScriptCpu", "void writeROM(uint a, int v)"
                                    , asMETHODPR( ScriptCpu, writeROM, (uint, int), void)
                                    , asCALL_THISCALL );
 
-    memberList << "getPort( const string port )";
+    memberList.push_back( "getPort( const string port )" );
     m_aEngine->RegisterObjectMethod("ScriptCpu", "IoPort@ getPort(const string port)"
                                    , asMETHODPR( ScriptCpu, getPort, (const string), IoPort*)
                                    , asCALL_THISCALL );
 
-    memberList << "getPin( const string pin )";
+    memberList.push_back( "getPin( const string pin )" );
     m_aEngine->RegisterObjectMethod("ScriptCpu", "IoPin@ getPin(const string pin)"
                                    , asMETHODPR( ScriptCpu, getPin, (const string), IoPin*)
                                    , asCALL_THISCALL );
 
-    memberList << "getMcuPort( const string port )";
+    memberList.push_back( "getMcuPort( const string port )" );
     m_aEngine->RegisterObjectMethod("ScriptCpu", "McuPort@ getMcuPort(const string port)"
                                    , asMETHODPR( ScriptCpu, getMcuPort, (const string), McuPort*)
                                    , asCALL_THISCALL );
 
-    memberList << "getMcuPin(const string pin)";
+    memberList.push_back( "getMcuPin(const string pin)" );
     m_aEngine->RegisterObjectMethod("ScriptCpu", "McuPin@ getMcuPin(const string pin)"
                                    , asMETHODPR( ScriptCpu, getMcuPin, (const string), McuPin*)
                                    , asCALL_THISCALL );
 
-    memberList << "INTERRUPT( uint vector )";
+    memberList.push_back( "INTERRUPT( uint vector )" );
     m_aEngine->RegisterObjectMethod("ScriptCpu", "void INTERRUPT( uint vector )"
                                    , asMETHODPR( ScriptCpu, INTERRUPT, (uint32_t), void)
                                    , asCALL_THISCALL );
@@ -174,42 +169,42 @@ ScriptCpu::ScriptCpu( eMcu* mcu )
                                     , asMETHODPR( ScriptCpu, RETI, (), void)
                                     , asCALL_THISCALL );
 
-    memberList << "getPropStr( int index, const string name )";
+    memberList.push_back( "getPropStr( int index, const string name )" );
     m_aEngine->RegisterObjectMethod("ScriptCpu", "string getPropStr( int index, const string p )"
                                    , asMETHODPR( ScriptCpu, getPropStr, (int,const string), string)
                                    , asCALL_THISCALL );
 
-    memberList << "setPropStr( int index, const string name, const string value )";
+    memberList.push_back( "setPropStr( int index, const string name, const string value )" );
     m_aEngine->RegisterObjectMethod("ScriptCpu", "void setPropStr( int index, const string p,const string v )"
                                    , asMETHODPR( ScriptCpu, setPropStr, (int,const string,const string), void)
                                    , asCALL_THISCALL );
 
-    memberList << "setLinkedValue( int index, double value, int i )";
+    memberList.push_back( "setLinkedValue( int index, double value, int i )" );
     m_aEngine->RegisterObjectMethod("ScriptCpu", "void setLinkedValue( int index, double v, int i )"
                                    , asMETHODPR( ScriptCpu, setLinkedValue, (int,double,int), void)
                                    , asCALL_THISCALL );
 
-    memberList << "setLinkedString( int index, string value, int i )";
+    memberList.push_back( "setLinkedString( int index, string value, int i )" );
     m_aEngine->RegisterObjectMethod("ScriptCpu", "void setLinkedString( int index, string v, int i )"
                                    , asMETHODPR( ScriptCpu, setLinkedString, (int,const string,int), void)
                                    , asCALL_THISCALL );
 
-    memberList << "setPackageSize( int width, int height )";
+    memberList.push_back( "setPackageSize( int width, int height )" );
     m_aEngine->RegisterObjectMethod("ScriptCpu", "void setPackageSize( int width, int height )"
                                     , asMETHODPR( ScriptCpu, setPackageSize, (int,int), void)
                                     , asCALL_THISCALL );
 
-    memberList << "setMargins( int top, int bottom, int right, int left )";
+    memberList.push_back( "setMargins( int top, int bottom, int right, int left )" );
     m_aEngine->RegisterObjectMethod("ScriptCpu", "void setMargins( int top, int bottom, int right, int left )"
                                     , asMETHODPR( ScriptCpu, setMargins, (int,int,int,int), void)
                                     , asCALL_THISCALL );
 
-    memberList << "setBackground( string b )";
+    memberList.push_back( "setBackground( string b )" );
     m_aEngine->RegisterObjectMethod("ScriptCpu", "void setBackground( string b )"
                                     , asMETHODPR( ScriptCpu, setBackground, (string), void)
                                     , asCALL_THISCALL );
 
-    m_typeWords.insert("ScriptCpu", memberList );
+    m_typeWords["ScriptCpu"] = memberList;
 }
 ScriptCpu::~ScriptCpu()
 {
@@ -224,17 +219,8 @@ void ScriptCpu::setPeriferals( std::vector<ScriptPerif*> p )
     m_periferals = p;
     for( ScriptPerif* perif : m_periferals )
     {
-        QStringList words;
-        for( const std::string& word : perif->registerScript( this ) )
-            words.append( QString::fromStdString( word ) );
-        m_typeWords.insert( QString::fromStdString( perif->type() ), words );
+        m_typeWords[perif->type()] = perif->registerScript( this );
     }
-}
-
-void ScriptCpu::setScriptFile( QString scriptFile, bool compile )
-{
-    ScriptBase::setScriptFile( scriptFile, compile );
-    if( compile ) compileScript();
 }
 
 int ScriptCpu::compileScript()
@@ -247,8 +233,8 @@ int ScriptCpu::compileScript()
     asCModule* module = (asCModule*)m_aEngine->GetModule( 0 );
 
     m_memberWords.clear();
-    m_memberWords.insert( "component", m_typeWords.value("ScriptCpu") );
-    m_memberWords.insert( "element", QStringList() );
+    m_memberWords["component"] = m_typeWords["ScriptCpu"];
+    m_memberWords["element"] = {};
 
     int n = module->GetGlobalVarCount();
 
@@ -258,9 +244,9 @@ int ScriptCpu::compileScript()
         const char* type;
         if( module->getGlobalVarData( i, &name, &type ) != asERROR )
         {
-            QStringList list = m_typeWords.value( QString( type ) ); //
-            m_memberWords.insert( QString( name ), list );
-            //qDebug() << name << type;
+            auto found = m_typeWords.find( type );
+            m_memberWords[name] = found != m_typeWords.end()
+                                ? found->second : std::vector<std::string>();
         }
     }
 
@@ -289,16 +275,16 @@ int ScriptCpu::compileScript()
 
     for( ComProperty* p : m_scriptProps ) // Get properties getters and setters from script
     {
-        QString propName = p->name().replace(" ","_");
-        QString type = p->type();
+        std::string propName = p->name().replace(" ","_").toStdString();
+        std::string type = p->type().toStdString();
         if( type == "enum" ) type = "string";
 
-        QString getter = type+" get"+propName+"()";
-        asIScriptFunction* asFunc = module->GetFunctionByDecl( getter.toLocal8Bit().constData() );
+        const std::string getter = type+" get"+propName+"()";
+        asIScriptFunction* asFunc = module->GetFunctionByDecl( getter.c_str() );
         m_propGetters[propName] = asFunc;
 
-        QString setter = "void set"+propName+"("+type+")";
-        asFunc = module->GetFunctionByDecl( setter.toLocal8Bit().constData() );
+        const std::string setter = "void set"+propName+"("+type+")";
+        asFunc = module->GetFunctionByDecl( setter.c_str() );
         m_propSetters[propName] = asFunc;
     }
 
@@ -328,7 +314,7 @@ void ScriptCpu::updateStep()
 
     if( !m_changed ) return;
     m_changed = false;
-    m_mcuComp->setValLabelText( m_value );
+    m_mcuComp->setValLabelText( QString::fromStdString( m_value ) );
 }
 
 void ScriptCpu::reset()
@@ -408,29 +394,29 @@ void ScriptCpu::extClock( bool clkState )
 
 void ScriptCpu::command( QString c )
 {
-    if( c.isEmpty() ) return;
-    if( !m_command ) return;
+    command( c.toStdString() );
+}
 
+void ScriptCpu::command( const std::string& c )
+{
+    if( c.empty() || !m_command ) return;
+
+    std::string str = c;
     prepare( m_command );
-    std::string str = c.toStdString();
     m_context->SetArgObject( 0, &str );
     execute();
-
-    //if( m_status != asEXECUTION_FINISHED ) return;
-    //str = *(string*)m_context->GetReturnObject();
-    //return QString::fromStdString( str );
 }
 
 void ScriptCpu::toConsole( string r )
 {
     if( !m_watcher ) return;
     Console* c = m_watcher->console();
-    if( c ) c->appendText( QString::fromStdString(r) );
+    if( c ) c->appendText( QString::fromStdString( r ) );
 }
 
 void ScriptCpu::showValue( string r )
 {
-    m_value = QString::fromStdString(r);
+    m_value = r;
     m_changed = true;
 }
 
@@ -448,10 +434,15 @@ void ScriptCpu::addCpuVar( string name, string type )
 
 int ScriptCpu::getIntReg( QString reg )
 {
+    return getIntReg( reg.toStdString() );
+}
+
+int ScriptCpu::getIntReg( const std::string& reg )
+{
     if( !m_getIntReg ) return 0;
 
     prepare( m_getIntReg );
-    std::string str = reg.toStdString();
+    std::string str = reg;
     m_context->SetArgObject( 0, &str );
     execute();
 
@@ -461,22 +452,29 @@ int ScriptCpu::getIntReg( QString reg )
 
 QString ScriptCpu::getStrReg( QString val )
 {
+    return QString::fromStdString( getStrReg( val.toStdString() ) );
+}
+
+std::string ScriptCpu::getStrReg( const std::string& reg )
+{
     if( !m_getStrReg ) return "";
 
     prepare( m_getStrReg );
-    std::string str = val.toStdString();
+    std::string str = reg;
     m_context->SetArgObject( 0, &str );
     execute();
 
     if( m_status != asEXECUTION_FINISHED ) return "";
-    str = *(string*)m_context->GetReturnObject();
-    return QString::fromStdString( str );
+    return *(string*)m_context->GetReturnObject();
 }
 
-ComProperty* ScriptCpu::addProperty( QString name, QString label, QString type, QString unit )
+ComProperty* ScriptCpu::addProperty( const std::string& name, const std::string& label,
+                                     const std::string& type, const std::string& unit )
 {
-    ComProperty* p = new ScriptProp<ScriptCpu>( name, label, unit, this
-                                              , &ScriptCpu::getProp, &ScriptCpu::setProp, type );
+    ComProperty* p = new ScriptProp<ScriptCpu>(
+        QString::fromStdString( name ), QString::fromStdString( label ),
+        QString::fromStdString( unit ), this,
+        &ScriptCpu::getProp, &ScriptCpu::setProp, QString::fromStdString( type ) );
     m_scriptProps.push_back( p );
 
     return p;
@@ -484,10 +482,11 @@ ComProperty* ScriptCpu::addProperty( QString name, QString label, QString type, 
 
 QString ScriptCpu::getProp( ComProperty* p )
 {
-    QString name = p->name().replace(" ","_");
+    const std::string name = p->name().replace(" ","_").toStdString();
     QString type = p->type();
 
-    asIScriptFunction* asFunc = m_propGetters.value( name );
+    auto found = m_propGetters.find( name );
+    asIScriptFunction* asFunc = found != m_propGetters.end() ? found->second : nullptr;
 
     if( !asFunc ) return "";
 
@@ -532,10 +531,11 @@ QString ScriptCpu::getProp( ComProperty* p )
 
 void ScriptCpu::setProp( ComProperty* p, QString val )
 {
-    QString name = p->name().replace(" ","_");
+    const std::string name = p->name().replace(" ","_").toStdString();
     QString type = p->type();
 
-    asIScriptFunction* asFunc = m_propSetters.value( name );
+    auto found = m_propSetters.find( name );
+    asIScriptFunction* asFunc = found != m_propSetters.end() ? found->second : nullptr;
 
     if( !asFunc ) return; // Repeated in command(), create a function for this
     prepare( asFunc );
@@ -576,30 +576,36 @@ void ScriptCpu::writeROM( uint addr, int v ) { if( addr < m_mcu->romSize() ) m_m
 IoPort* ScriptCpu::getPort( const string portName )
 {
     IoPort* port = m_mcu->getIoPort( portName );
-    if( !port ) qDebug() << "Error: ScriptCpu::getPort Port"<< QString::fromStdString( portName ) << "Doesn't exist";
+    if( !port )
+        std::fprintf( stderr, "Error: ScriptCpu::getPort Port '%s' doesn't exist\n",
+                      portName.c_str() );
     return port;
 }
 
 IoPin* ScriptCpu::getPin( const string pinName )
 {
     IoPin* pin = m_mcu->getIoPin( pinName );
-    if( !pin ) qDebug() << "Error: ScriptCpu::getPin Pin"<< QString::fromStdString( pinName ) << "Doesn't exist";
+    if( !pin )
+        std::fprintf( stderr, "Error: ScriptCpu::getPin Pin '%s' doesn't exist\n",
+                      pinName.c_str() );
     return pin;
 }
 
 McuPort* ScriptCpu::getMcuPort( const string portName )
 {
-    QString name = QString::fromStdString( portName );
-    McuPort* port = m_mcu->getMcuPort( name );
-    if( !port ) qDebug() << "Error: ScriptCpu::getMcuPort Port"<< name << "Doesn't exist";
+    McuPort* port = m_mcu->getMcuPort( portName );
+    if( !port )
+        std::fprintf( stderr, "Error: ScriptCpu::getMcuPort Port '%s' doesn't exist\n",
+                      portName.c_str() );
     return port;
 }
 
 McuPin* ScriptCpu::getMcuPin( const string pinName )
 {
-    QString name = QString::fromStdString( pinName );
-    McuPin* pin = m_mcu->getMcuPin( name );
-    if( !pin ) qDebug() << "Error: ScriptCpu::getMcuPin Pin"<< name << "Doesn't exist";
+    McuPin* pin = m_mcu->getMcuPin( pinName );
+    if( !pin )
+        std::fprintf( stderr, "Error: ScriptCpu::getMcuPin Pin '%s' doesn't exist\n",
+                      pinName.c_str() );
     return pin;
 }
 
@@ -616,8 +622,7 @@ void ScriptCpu::setMargins( int top, int bottom, int right, int left )
 
 void ScriptCpu::setBackground( const string b )
 {
-    QString bck = QString::fromStdString( b );
-    this->m_mcuComp->setBackground( bck );
+    this->m_mcuComp->setBackground( QString::fromStdString( b ) );
 }
 
 string ScriptCpu::getPropStr( int index, const string p  )
@@ -664,13 +669,13 @@ void ScriptCpu::setLinkedVal( double v, int i )
     execute();
 }
 
-void ScriptCpu::setLinkedStr( QString s, int i )
+void ScriptCpu::setLinkedStr( const std::string& s, int i )
 {
     if( !m_setLinkedStr ) return;
     if( !Simulator::self()->isRunning() ) return;
 
     prepare( m_setLinkedStr );
-    std::string str = s.toStdString();
+    std::string str = s;
     m_context->SetArgObject( 0, &str );
     m_context->SetArgDWord( 1, i );
     execute();

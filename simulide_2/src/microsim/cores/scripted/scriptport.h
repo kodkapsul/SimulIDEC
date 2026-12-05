@@ -22,7 +22,5 @@ class ScriptPort : public ScriptBase, public McuPort
 
         virtual void reset() override;
 
-        virtual void setScript( QString script ) override;
-
         void setExtIntTrig( int pinNumber, int trig );
 };

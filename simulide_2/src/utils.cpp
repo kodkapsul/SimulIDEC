@@ -178,6 +178,18 @@ QDomDocument fileToDomDoc( QString fileName, QString caller )
     return domDoc;
 }
 
+QDomDocument fileToDomDoc( const std::string& fileName, const std::string& caller )
+{
+    return fileToDomDoc( QString::fromStdString( fileName ),
+                         QString::fromStdString( caller ) );
+}
+
+std::string fileToString( const std::string& fileName, const std::string& caller )
+{
+    return fileToString( QString::fromStdString( fileName ),
+                         QString::fromStdString( caller ) ).toStdString();
+}
+
 QString fileToString( QString fileName, QString caller )
 {
     QFile file( fileName );

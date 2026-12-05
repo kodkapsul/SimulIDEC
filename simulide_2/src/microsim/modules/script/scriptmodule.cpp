@@ -3,13 +3,11 @@
  *                                                                         *
  ***( see copyright.txt file at root folder )*******************************/
 
-#include <QDebug>
-
 #include "scriptmodule.h"
 #include "mcu.h"
 
 ScriptModule::ScriptModule( eMcu* mcu, QString name )
-            : ScriptBase( QString::fromStdString( mcu->getId()+"-ScriptModule" ) )
+            : ScriptBase( mcu->getId()+"-ScriptModule" )
             , McuModule( mcu, name )
 {
     m_configureA   = nullptr;
@@ -20,17 +18,6 @@ ScriptModule::ScriptModule( eMcu* mcu, QString name )
 }
 ScriptModule::~ScriptModule()
 {
-}
-
-void ScriptModule::setScriptFile( QString scriptFile, bool compile )
-{
-    ScriptBase::setScriptFile( scriptFile, compile );
-    if( compile ) compileScript();
-}
-
-void ScriptModule::setScript( QString script )
-{
-    ScriptBase::setScript( script  );
 }
 
 int ScriptModule::compileScript()

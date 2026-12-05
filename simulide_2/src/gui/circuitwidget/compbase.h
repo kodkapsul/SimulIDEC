@@ -9,6 +9,8 @@
 #include <QPointF>
 #include <QMap>
 #include <QCoreApplication>
+#include <string>
+#include <vector>
 
 #include "proputils.h"
 
@@ -36,10 +38,15 @@ class CompBase
         virtual ~CompBase();
 
         propGroup* getPropGroup( QString name );
+        propGroup* getPropGroup( const std::string& name );
         void addPropGroup( propGroup pg, bool list=true );
+        void addPropGroup( const std::string& name,
+                           const std::vector<ComProperty*>& props,
+                           int flags=0, bool list=true );
         void appendPropGroup( QString group, QList<ComProperty*> props, bool list=true );
         void remPropGroup( QString name );
         void addProperty( QString group, ComProperty* p, bool list=true );
+        void addProperty( const std::string& group, ComProperty* p, bool list=true );
         void remProperty( QString prop );
         QList<propGroup>* properties() { return &m_propGroups; } // Circuit needs pointer bcos properties can change (ex: loadHex changes Config)
 

@@ -40,7 +40,7 @@ LibraryItem* Function::libraryItem()
 
 Function::Function( QString type, QString id )
         : IoComponent( type, id )
-        , ScriptBase( id )
+        , ScriptBase( id.toStdString() )
 {
     m_lastDir = Circuit::self()->getFilePath();
     m_width = 4;
@@ -178,18 +178,18 @@ void Function::setFunctions( QString f )
 
 void Function::createScript()
 {
-    m_script = "\n// "+m_id+" Script --------;\n";
+    m_script = "\n// "+m_id.toStdString()+" Script --------;\n";
 
     m_script += "\n// Declaring Variables:\n";
     for( uint i=0; i<m_inpPin.size(); ++i )
     {
-        QString n = QString::number(i);
+        const std::string n = std::to_string(i);
         m_script += "double vi"+n+" = 0;\n";
         m_script += "bool   i"+n+"  = false;\n";
     }
     for( uint i=0; i<m_outPin.size(); ++i )
     {
-        QString n = QString::number(i);
+        const std::string n = std::to_string(i);
         m_script += "double vo"+n+" = 0;\n";
         m_script += "bool   o"+n+"  = false;\n";
     }
@@ -197,30 +197,31 @@ void Function::createScript()
     m_script += "  // Getting data:\n";
     for( uint i=0; i<m_inpPin.size(); ++i )
     {
-        QString n = QString::number(i);
+        const std::string n = std::to_string(i);
         m_script += "  vi"+n+" = fu.getInputVoltage("+n+");\n";
         m_script += "  i"+n+"  = fu.getInputState("+n+");\n";
         m_script += "\n";
     }
     for( uint i=0; i<m_outPin.size(); ++i )
     {
-        QString n = QString::number(i);
+        const std::string n = std::to_string(i);
         m_script += "  vo"+n+" = fu.getOutputVoltage("+n+");\n";
     }
     m_script += "\n  // Setting Outputs:\n";
     for( int i=0; i<m_funcList.size(); ++i )
     {
         if( i >= (int)m_outPin.size() ) break;
-        QString n = QString::number(i);
+        const std::string n = std::to_string(i);
 
-        QString func = m_funcList.at( i );
-        if( func.isEmpty() ) continue;
+        QString qtFunc = m_funcList.at( i );
+        if( qtFunc.isEmpty() ) continue;
 
-        func = func.replace("&","&&").replace("|","||").replace("^","^^");
-        func = func.remove(" ").toLower();
-        if( func.startsWith("vo") )
+        qtFunc = qtFunc.replace("&","&&").replace("|","||").replace("^","^^");
+        qtFunc = qtFunc.remove(" ").toLower();
+        std::string func = qtFunc.toStdString();
+        if( func.rfind( "vo", 0 ) == 0 )
         {
-            func = func.replace("vo=", "");
+            func = func.substr( 3 );
             m_script += "  vo"+n+" = "+func+";\n";
             m_script += "  fu.setOutputVoltage( "+n+", vo"+n+" );\n";
         }else{
@@ -231,7 +232,7 @@ void Function::createScript()
     }
     m_script += "}\n";
     m_script += "//----------------------;\n";
-    //qDebug() << m_script.toLocal8Bit().data();
+    //qDebug() << m_script.c_str();
 }
 
 void Function::contextMenu( QGraphicsSceneContextMenuEvent* event, QMenu* menu )

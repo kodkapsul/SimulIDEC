@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <filesystem>
 #include <string>
 #include <vector>
 
@@ -64,7 +65,7 @@ class McuCreator
         static void setPrescalers( std::string pr, McuPrescaled* module );
 
         static std::string m_CompName;
-        static std::string m_basePath;
+        static std::filesystem::path m_basePath;
         static std::string m_core;
         static std::string m_txRegName;
 

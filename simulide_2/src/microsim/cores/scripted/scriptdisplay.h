@@ -5,15 +5,19 @@
 
 #pragma once
 
+#include <string>
+#include <vector>
+
 #include "scriptperif.h"
 #include "display.h"
 
 class asIScriptFunction;
+class CScriptArray;
 
 class ScriptDisplay : public DisplayArea, public ScriptPerif
 {
     public:
-        ScriptDisplay( int width, int height, QString name, QWidget* parent );
+        ScriptDisplay( int width, int height, const std::string& name );
         ~ScriptDisplay();
 
         virtual void initialize() override;
@@ -30,5 +34,5 @@ class ScriptDisplay : public DisplayArea, public ScriptPerif
 
         std::vector<int> m_palette;
 
- static void registerScriptMetods( asIScriptEngine* engine );
+        static bool registerScriptMethods( asIScriptEngine* engine );
 };

@@ -9,6 +9,11 @@
 #include "ioport.h"
 #include "simulator.h"
 
+IoPort::IoPort( const std::string& name )
+      : IoPort( QString::fromStdString( name ) )
+{
+}
+
 IoPort::IoPort( QString name )
       : eElement( name )
 {
@@ -123,6 +128,11 @@ void IoPort::changeCallBack( eElement* el, bool ch )
     for( IoPin* pin : m_pins ) pin->changeCallBack( el, ch );
 }
 
+void IoPort::createPins( Component* comp, const std::string& pins, uint32_t pinMask )
+{
+    createPins( comp, QString::fromStdString( pins ), pinMask );
+}
+
 void IoPort::createPins( Component* comp, QString pins, uint32_t pinMask )
 {
     m_numPins = pins.toUInt(0,0);
@@ -197,42 +207,42 @@ void IoPort::addSequence( CScriptArray* t )
     if( outVector.size() ) m_outVectors.emplace_back( outVector );
 }
 
-QStringList IoPort::registerScript( asIScriptEngine* engine )
+std::vector<std::string> IoPort::registerScript( asIScriptEngine* engine )
 {
-    QStringList memberList;
+    std::vector<std::string> memberList;
     engine->RegisterObjectType("IoPort", 0, asOBJ_REF | asOBJ_NOCOUNT );
 
-    memberList << "setPinMode( uint mode )";
+    memberList.push_back( "setPinMode( uint mode )" );
     engine->RegisterObjectMethod("IoPort", "void setPinMode(uint m)"
                                    , asMETHODPR( IoPort, setPinMode, (uint), void)
                                    , asCALL_THISCALL );
 
-    memberList << "getInpState()";
+    memberList.push_back( "getInpState()" );
     engine->RegisterObjectMethod("IoPort", "uint getInpState()"
                                    , asMETHODPR( IoPort, getInpState, (), uint)
                                    , asCALL_THISCALL );
 
-    memberList << "scheduleState( uint32 state, uint64 time )";
+    memberList.push_back( "scheduleState( uint32 state, uint64 time )" );
     engine->RegisterObjectMethod("IoPort", "void scheduleState( uint32 state, uint64 time )"
                                    , asMETHODPR( IoPort, scheduleState, (uint32_t,uint64_t), void)
                                    , asCALL_THISCALL );
 
-    memberList << "setOutState( uint state )";
+    memberList.push_back( "setOutState(uint state )" );
     engine->RegisterObjectMethod("IoPort", "void setOutState(uint s)"
                                    , asMETHODPR( IoPort, setOutState, (uint), void)
                                    , asCALL_THISCALL );
 
-    memberList << "addSequence( array<array<uint64>>@ sequence)";
+    memberList.push_back( "addSequence( array<array<uint64>>@ sequence)" );
     engine->RegisterObjectMethod("IoPort", "void addSequence( array<array<uint64>>@ t )"
                                    , asMETHODPR( IoPort, addSequence, (CScriptArray*), void)
                                    , asCALL_THISCALL );
 
-    memberList << "changeCallBack( eElement@ e, bool call )";
+    memberList.push_back( "changeCallBack( eElement@ e, bool call )" );
     engine->RegisterObjectMethod("IoPort", "void changeCallBack(eElement@ s, bool s)"
                                    , asMETHODPR( IoPort, changeCallBack, (eElement*, bool), void)
                                    , asCALL_THISCALL );
 
-    memberList << "trigger( uint index )";
+    memberList.push_back( "trigger( uint index )" );
     engine->RegisterObjectMethod("IoPort", "void trigger(uint n)"
                                    , asMETHODPR( IoPort, trigger, (uint), void)
                                    , asCALL_THISCALL );

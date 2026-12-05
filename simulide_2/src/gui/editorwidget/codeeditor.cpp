@@ -258,6 +258,14 @@ void CodeEditor::setExtraTypes( QStringList types )
     m_hlighter->setExtraTypes( types );
 }
 
+void CodeEditor::setExtraTypes( const std::vector<std::string>& types )
+{
+    QStringList qtTypes;
+    for( const std::string& type : types )
+        qtTypes.append( QString::fromStdString( type ) );
+    setExtraTypes( qtTypes );
+}
+
 void CodeEditor::setFunctions( QStringList words )
 {
     m_keyWords.append( words );
@@ -290,6 +298,19 @@ void CodeEditor::setMemberWords( QMap<QString, QStringList> mb )
         }
     }
     m_hlighter->setMembers( members );
+}
+
+void CodeEditor::setMemberWords( const std::map<std::string, std::vector<std::string>>& mb )
+{
+    QMap<QString, QStringList> qtMembers;
+    for( const auto& entry : mb )
+    {
+        QStringList words;
+        for( const std::string& word : entry.second )
+            words.append( QString::fromStdString( word ) );
+        qtMembers.insert( QString::fromStdString( entry.first ), words );
+    }
+    setMemberWords( qtMembers );
 }
 
 void CodeEditor::insertCompletion( QString text )

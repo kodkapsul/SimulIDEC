@@ -74,12 +74,31 @@ propGroup* CompBase::getPropGroup( QString name )
     return nullptr;
 }
 
+propGroup* CompBase::getPropGroup( const std::string& name )
+{
+    return getPropGroup( QString::fromStdString( name ) );
+}
+
+void CompBase::addPropGroup( const std::string& name,
+                             const std::vector<ComProperty*>& props,
+                             int flags, bool list )
+{
+    QList<ComProperty*> qtProps;
+    for( ComProperty* property : props ) qtProps.append( property );
+    addPropGroup( {QString::fromStdString( name ), qtProps, flags}, list );
+}
+
 void CompBase::addProperty( QString group, ComProperty* p, bool list )
 {
     propGroup* pg = getPropGroup( group );
     if( !pg ) return;
     pg->propList.append( p );
     if( list ) m_propMap[p->name()] = p;
+}
+
+void CompBase::addProperty( const std::string& group, ComProperty* p, bool list )
+{
+    addProperty( QString::fromStdString( group ), p, list );
 }
 
 void CompBase::remProperty( QString prop )

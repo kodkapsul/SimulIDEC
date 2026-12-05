@@ -357,72 +357,72 @@ void IoPin::paint( QPainter* p, const QStyleOptionGraphicsItem* o, QWidget* w )
 
 // ---- Script Engine -------------------
 #include "angelscript.h"
-QStringList IoPin::registerScript( asIScriptEngine* engine )
+std::vector<std::string> IoPin::registerScript( asIScriptEngine* engine )
 {
-    QStringList memberList;
+    std::vector<std::string> memberList;
     engine->RegisterObjectType("IoPin", 0, asOBJ_REF | asOBJ_NOCOUNT );
 
-    memberList << "setPinMode( uint mode )";
+    memberList.push_back( "setPinMode( uint mode )" );
     engine->RegisterObjectMethod("IoPin", "void setPinMode(uint m)"
                                    , asMETHODPR( IoPin, setPinMode, (uint), void)
                                    , asCALL_THISCALL );
 
-    memberList << "getInpState()";
+    memberList.push_back( "getInpState()" );
     engine->RegisterObjectMethod("IoPin", "bool getInpState()"
                                    , asMETHODPR( IoPin, getInpState, (), bool)
                                    , asCALL_THISCALL );
 
-    memberList << "void setOutState( bool state )";
+    memberList.push_back( "void setOutState( bool state )" );
     engine->RegisterObjectMethod("IoPin", "void setOutState(bool s)"
                                    , asMETHODPR( IoPin, setOutState, (bool), void)
                                    , asCALL_THISCALL );
 
-    memberList << "setStateZ( bool state )";
+    memberList.push_back( "setStateZ( bool state )" );
     engine->RegisterObjectMethod("IoPin", "void setStateZ( bool z )"
                                    , asMETHODPR( IoPin, setStateZ, (bool), void)
                                    , asCALL_THISCALL );
 
-    memberList << "setOutStatFast( bool state )";
+    memberList.push_back( "setOutStatFast( bool state )" );
     engine->RegisterObjectMethod("IoPin", "void setOutStatFast(bool s)"
                                    , asMETHODPR( IoPin, setOutStatFast, (bool), void)
                                    , asCALL_THISCALL );
 
-    memberList << "scheduleState( bool state, uint64 time )";
+    memberList.push_back( "scheduleState( bool state, uint64 time )" );
     engine->RegisterObjectMethod("IoPin", "void scheduleState( bool state, uint64 time )"
                                    , asMETHODPR( IoPin, scheduleState, (bool,uint64_t), void)
                                    , asCALL_THISCALL );
 
-    memberList << "getVoltage()";
+    memberList.push_back( "getVoltage()" );
     engine->RegisterObjectMethod("IoPin", "double getVoltage()"
                                    , asMETHODPR( IoPin, getVoltage, (), double)
                                    , asCALL_THISCALL );
 
-    memberList << "setVoltage( double voltage )";
+    memberList.push_back( "setVoltage( double voltage )" );
     engine->RegisterObjectMethod("IoPin", "void setVoltage(double v)"
                                    , asMETHODPR( IoPin, setVoltage, (double), void)
                                    , asCALL_THISCALL );
 
-    memberList << "setOutHighV(double v)";
+    memberList.push_back( "setOutHighV(double v)" );
     engine->RegisterObjectMethod("IoPin", "void setOutHighV(double v)"
                                    , asMETHODPR( IoPin, setOutHighV, (double), void)
                                    , asCALL_THISCALL );
 
-    memberList << "setImpedance( double impedance )";
+    memberList.push_back( "setImpedance( double impedance )" );
     engine->RegisterObjectMethod("IoPin", "void setImpedance( double imp )"
                                    , asMETHODPR( IoPin, setImpedance, (double), void)
                                    , asCALL_THISCALL );
 
-    memberList << "changeCallBack( eElement@ e, bool call )";
+    memberList.push_back( "changeCallBack( eElement@ e, bool call )" );
     engine->RegisterObjectMethod("IoPin", "void changeCallBack(eElement@ p, bool s)"
                                    , asMETHODPR( IoPin, changeCallBack, (eElement*, bool), void)
                                    , asCALL_THISCALL );
 
-    memberList << "setX( double x )";
+    memberList.push_back( "setX( double x )" );
     engine->RegisterObjectMethod("IoPin", "void setX( double X )"
                                  , asMETHODPR( IoPin, setX, (double), void)
                                  , asCALL_THISCALL );
 
-    memberList << "setY( double y )";
+    memberList.push_back( "setY( double y )" );
     engine->RegisterObjectMethod("IoPin", "void setY( double y )"
                                  , asMETHODPR( IoPin, setY, (double), void)
                                  , asCALL_THISCALL );

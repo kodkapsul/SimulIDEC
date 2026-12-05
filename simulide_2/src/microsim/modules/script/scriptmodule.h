@@ -17,8 +17,7 @@ class ScriptModule : public ScriptBase, public McuModule //eElement
 
         virtual int compileScript() override;
 
-        virtual void setScriptFile( QString scriptFile, bool compile=true ) override;
-        virtual void setScript( QString script ) override;
+        using ScriptBase::setScriptFile;
 
         virtual void configureA( uint8_t ) override;
         virtual void configureB( uint8_t ) override;
