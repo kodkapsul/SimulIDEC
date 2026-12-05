@@ -3,6 +3,8 @@
  *                                                                         *
  ***( see copyright.txt file at root folder )*******************************/
 
+#include <algorithm>
+
 #include "mcuvref.h"
 #include "e_mcu.h"
 
@@ -30,6 +32,6 @@ void McuVref::initialize()
 void McuVref::addCallBack( McuModule* mod, bool call ) // Add Modules to be called at Interrupt raise
 {
     if( call )
-    { if( !m_callBacks.contains( mod ) ) m_callBacks.append( mod ); }
-    else m_callBacks.removeAll( mod );
+    { if( std::find( m_callBacks.begin(), m_callBacks.end(), mod ) == m_callBacks.end() ) m_callBacks.push_back( mod ); }
+    else m_callBacks.erase( std::remove( m_callBacks.begin(), m_callBacks.end(), mod ), m_callBacks.end() );
 }

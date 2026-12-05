@@ -9,6 +9,8 @@
 #include "e-element.h"
 #include "memdata.h"
 
+#include <vector>
+
 class LibraryItem;
 
 class Memory : public IoComponent, public eElement, public MemData
@@ -60,7 +62,7 @@ class Memory : public IoComponent, public eElement, public MemData
         int m_dataBytes;
         int m_address;
 
-        QVector<int> m_ram;
+        std::vector<int> m_ram;
 
         bool m_oe;
         bool m_we;

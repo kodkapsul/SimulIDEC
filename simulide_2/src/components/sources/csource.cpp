@@ -3,7 +3,6 @@
  *                                                                         *
  ***( see copyright.txt file at root folder )*******************************/
 
-#include <QtMath>
 
 #include "csource.h"
 #include "simulator.h"
@@ -170,7 +169,7 @@ void Csource::updateStep()
 void Csource::setVoltage( double v )
 {
     double curr = v;
-    //if( qFabs( curr - m_lastCurr ) < 1e-5 ) return;
+    //if( std::fabs( curr - m_lastCurr ) < 1e-5 ) return;
     m_lastCurr = curr;
 
     if( m_currSource   ) curr = -curr;      // Current source

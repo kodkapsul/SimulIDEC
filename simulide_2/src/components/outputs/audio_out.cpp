@@ -5,7 +5,7 @@
 
 #include <QCoreApplication>
 #include <QPainter>
-#include <QtMath>
+#include <cmath>
 //#include <QMediaDevices>
 //#include <QAudioSink>
 
@@ -165,7 +165,7 @@ void AudioOut::runEvent()
             double stepsPC = 1e12/m_frequency;
             double time = Simulator::self()->circTime();
             time = remainder( time, stepsPC );
-            time = qDegreesToRadians( time*360/stepsPC );
+            time = time*360/stepsPC * std::acos(-1.0) / 180.0;
 
             outVal += sin( time )*128;
     }   }

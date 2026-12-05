@@ -3,7 +3,7 @@
  *                                                                         *
  ***( see copyright.txt file at root folder )*******************************/
 
-#include <QtMath>   // qFabs(x,y)
+#include <cmath>
 //#include <QDebug>
 
 #include "e-jfet.h"
@@ -31,7 +31,7 @@ void eJfet::initialize()
     m_gateV = eElement::cero_doub;
     m_lastCurrent = eElement::cero_doub;
     m_accuracy = 1;
-    m_beta = m_Idss/(qPow(m_Vp,2));
+    m_beta = m_Idss/(std::pow(m_Vp,2));
     m_admit = eElement::cero_doub;
 }
 
@@ -99,12 +99,12 @@ void eJfet::voltChanged()
     {
         if( Vds < gateV)
         {
-            current = m_beta*( 2*( gateV )*Vds-qPow( Vds , 2 ))*correction;
+            current = m_beta*( 2*( gateV )*Vds-std::pow( Vds , 2 ))*correction;
             tempAdmit = current/Vds;
         }
         else //(i.e., Vds >= gateV
         {
-            current = m_beta*qPow( Vgs-m_Vp, 2 )*correction;
+            current = m_beta*std::pow( Vgs-m_Vp, 2 )*correction;
             tempAdmit = current/Vds;
         }
     }
@@ -113,7 +113,7 @@ void eJfet::voltChanged()
 
 
 
-    if( qFabs(current-m_lastCurrent)<m_accuracy )
+    if( std::fabs(current-m_lastCurrent)<m_accuracy )
     {
         if( tempAdmit != m_admit ){
             eResistor::setAdmit( tempAdmit );
@@ -138,7 +138,7 @@ void eJfet::voltChanged()
 
 void eJfet::setIdss( double Idss )
 {
-    Idss = qFabs(Idss);
+    Idss = std::fabs(Idss);
     if( Idss > 1000 )
     {
         Idss = 1000;

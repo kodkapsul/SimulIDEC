@@ -3,7 +3,7 @@
  *                                                                         *
  ***( see copyright.txt file at root folder )*******************************/
 
-#include <QtMath>
+#include <cmath>
 #include <QPainter>
 
 #include "volt_reg.h"
@@ -108,7 +108,7 @@ void VoltReg::voltChanged()
         else               delta = 0.7;
     }
     double current = delta*m_admit;
-    if( qFabs( m_lastCurrent-current ) < 1e-3 ) return;
+    if( std::fabs( m_lastCurrent-current ) < 1e-3 ) return;
     m_lastCurrent = current;
     Simulator::self()->notCorverged();
 

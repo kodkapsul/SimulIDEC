@@ -3,7 +3,7 @@
  *                                                                         *
  ***( see copyright.txt file at root folder )*******************************/
 
-#include <QtMath>   // qFabs(x,y)
+#include <cmath>
 //#include <QDebug>
 
 #include "e-mosfet.h"
@@ -78,7 +78,7 @@ void eMosfet::voltChanged()
 
         if( Vds > gateV ) Vds =gateV;
 
-        double DScurrent = (gateV*Vds-qPow(Vds,2)/2)*satK/m_kRDSon;
+        double DScurrent = (gateV*Vds-std::pow(Vds,2)/2)*satK/m_kRDSon;
         if( DScurrent > maxCurrDS ) DScurrent = maxCurrDS;
         current = maxCurrDS-DScurrent;
     }
@@ -90,7 +90,7 @@ void eMosfet::voltChanged()
     }
     m_gateV = gateV;
 
-    if( qFabs(current-m_lastCurrent)<m_accuracy ) return; // Converged
+    if( std::fabs(current-m_lastCurrent)<m_accuracy ) return; // Converged
     Simulator::self()->notCorverged();
 
     m_lastCurrent = current;

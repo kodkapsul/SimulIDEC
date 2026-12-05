@@ -5,6 +5,8 @@
 
 #include <QDebug>
 
+#include <algorithm>
+
 #include "mcuinterrupts.h"
 #include "cpu8bits.h"
 #include "mcupin.h"
@@ -90,7 +92,7 @@ void Interrupt::raise( uint8_t v )
 {
     if( v )
     {
-        if( !m_callBacks.isEmpty() ) { for( McuModule* mod : m_callBacks ) mod->callBack(); }
+        if( !m_callBacks.empty() ) { for( McuModule* mod : m_callBacks ) mod->callBack(); }
 
         if( m_raised ) return;
         m_raised = true;
@@ -123,21 +125,21 @@ void Interrupt::execute()
 void Interrupt::exitInt() // Exit from this interrupt
 {
     if( m_autoClear ) clearFlag();
-    if( !m_exitCallBacks.isEmpty() ) { for( McuModule* mod : m_exitCallBacks ) mod->callBack(); }
+    if( !m_exitCallBacks.empty() ) { for( McuModule* mod : m_exitCallBacks ) mod->callBack(); }
 }
 
 void Interrupt::callBack( McuModule* mod, bool call ) // Add Modules to be called at Interrupt raise
 {
     if( call )
-    { if( !m_callBacks.contains( mod ) ) m_callBacks.append( mod ); }
-    else m_callBacks.removeAll( mod );
+    { if( std::find( m_callBacks.begin(), m_callBacks.end(), mod ) == m_callBacks.end() ) m_callBacks.push_back( mod ); }
+    else m_callBacks.erase( std::remove( m_callBacks.begin(), m_callBacks.end(), mod ), m_callBacks.end() );
 }
 
 void Interrupt::exitCallBack( McuModule* mod, bool call )
 {
     if( call )
-    { if( !m_exitCallBacks.contains( mod ) ) m_exitCallBacks.append( mod ); }
-    else m_exitCallBacks.removeAll( mod );
+    { if( std::find( m_exitCallBacks.begin(), m_exitCallBacks.end(), mod ) == m_exitCallBacks.end() ) m_exitCallBacks.push_back( mod ); }
+    else m_exitCallBacks.erase( std::remove( m_exitCallBacks.begin(), m_exitCallBacks.end(), mod ), m_exitCallBacks.end() );
 }
 
 //------------------------               ------------------------

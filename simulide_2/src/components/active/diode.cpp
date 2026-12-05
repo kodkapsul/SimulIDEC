@@ -62,8 +62,8 @@ Diode::Diode( QString type, QString id, bool zener )
     Simulator::self()->addToUpdateList( this );
 
     QStringList modelNames;
-    for( const std::string& model : m_diodes.keys() )
-        modelNames.append( QString::fromStdString( model ) );
+    for( const auto& model : m_diodes )
+        modelNames.append( QString::fromStdString( model.first ) );
     modelNames.sort();
 
     addPropGroup( { tr("Main"), {

@@ -8,6 +8,8 @@
 #include "logiccomponent.h"
 #include "memdata.h"
 
+#include <vector>
+
 class LibraryItem;
 
 class DynamicMemory : public LogicComponent, public MemData
@@ -62,8 +64,8 @@ class DynamicMemory : public LogicComponent, public MemData
         int m_address;
         bool m_refreshError;
 
-        QVector<int> m_ram;
-        QVector<uint64_t> m_rowLastRefresh;
+        std::vector<int> m_ram;
+        std::vector<uint64_t> m_rowLastRefresh;
 
         bool m_oe;
         bool m_ras;

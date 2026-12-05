@@ -6,8 +6,7 @@
 #pragma once
 
 #include <string>
-
-#include <QList>
+#include <vector>
 
 #include "mcumodule.h"
 #include "e-element.h"
@@ -38,5 +37,5 @@ class McuVref : public McuModule, public eElement
 
         McuPin* m_pinOut;
 
-        QList<McuModule*> m_callBacks;
+        std::vector<McuModule*> m_callBacks;
 };

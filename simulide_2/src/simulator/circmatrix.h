@@ -6,7 +6,6 @@
 #pragma once
 
 #include <vector>
-#include <QList>
 
 #include "e-node.h"
 
@@ -23,7 +22,7 @@ class CircMatrix
 
  static CircMatrix* self() { return m_pSelf; }
 
-        void createMatrix( QList<eNode*> &eNodeList );
+        void createMatrix( std::vector<eNode*>& eNodeList );
         bool solveMatrix();
 
         inline void stampDiagonal( int group, int n, double value ){
@@ -42,22 +41,22 @@ class CircMatrix
  static CircMatrix* m_pSelf;
 
         void analyze();
-        void addConnections( int enodNum, QList<int>* nodeGroup, QList<int>* allNodes );
+        void addConnections( int enodNum, std::vector<int>* nodeGroup, std::vector<int>* allNodes );
 
         inline void factorMatrix( int n, int group );
         inline bool luSolve( int n, int group );
 
         int m_numEnodes;
-        QList<eNode*>* m_eNodeList;
+        std::vector<eNode*>* m_eNodeList;
 
-        QList<dp_matrix_t> m_aList;
-        QList<d_matrix_t>  m_aFaList;
-        QList<dp_vector_t> m_bList;
+        std::vector<dp_matrix_t> m_aList;
+        std::vector<d_matrix_t>  m_aFaList;
+        std::vector<dp_vector_t> m_bList;
 
         std::vector<bool>    m_admitChanged;
         std::vector<bool>    m_currChanged;
-        QList<eNode*>*       m_eNodeActive;
-        QList<QList<eNode*>> m_eNodeActList;
+        std::vector<eNode*>*       m_eNodeActive;
+        std::vector<std::vector<eNode*>> m_eNodeActList;
 
         d_matrix_t m_circMatrix;
         d_vector_t m_coefVect;

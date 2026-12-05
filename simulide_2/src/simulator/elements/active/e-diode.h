@@ -5,7 +5,7 @@
 
 #pragma once
 
-#include <QMap>
+#include <map>
 #include <string>
 
 #include "e-resistor.h"
@@ -78,7 +78,7 @@ class eDiode : public eResistor
         std::string m_diodeType;
         std::string m_model;
 
- static QMap<std::string, diodeData_t> m_diodes;
- static QMap<std::string, diodeData_t> m_zeners;
- static QMap<std::string, diodeData_t> m_leds;
+ static std::map<std::string, diodeData_t> m_diodes;
+ static std::map<std::string, diodeData_t> m_zeners;
+ static std::map<std::string, diodeData_t> m_leds;
 };

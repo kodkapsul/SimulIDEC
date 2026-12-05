@@ -4,7 +4,7 @@
  ***( see copyright.txt file at root folder )*******************************/
 
 #include "circuitwidget.h"
-#include <QtMath>
+#include <cmath>
 #include <QPainter>
 #include <QMenu>
 
@@ -129,7 +129,7 @@ void Probe::setVolt( double volt )
     update();       // Repaint
 
     if( !m_showVal ) return;
-    if( qFabs(volt) < 0.01 ) volt = 0;
+    if( std::fabs(volt) < 0.01 ) volt = 0;
     
     float v = ( volt > 0 ) ? 0.5 : -0.5;
     v = float(int( v+volt*100 ))/100;

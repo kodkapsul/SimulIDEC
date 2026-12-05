@@ -3,7 +3,7 @@
  *                                                                         *
  ***( see copyright.txt file at root folder )*******************************/
 
-#include <QtMath>
+#include <cmath>
 #include <QPainter>
 
 #include "lm555.h"
@@ -140,13 +140,13 @@ void Lm555::voltChanged()
     double voltPos = m_Vcc->getVoltage();
     double voltNeg = m_Gnd->getVoltage();
 
-    if( qFabs(voltNeg-m_voltNeg) > 1e-3 )
+    if( std::fabs(voltNeg-m_voltNeg) > 1e-3 )
     {
         m_output->setOutLowV( voltNeg );
         m_voltNeg = voltNeg;
         changed = true;
     }
-    if( qFabs(voltPos-m_voltPos) > 1e-3 )
+    if( std::fabs(voltPos-m_voltPos) > 1e-3 )
     {
         double voltHight = voltPos - 1.3;
         if( voltHight < m_voltNeg ) voltHight = m_voltNeg;

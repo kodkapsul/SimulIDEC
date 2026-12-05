@@ -4,7 +4,7 @@
  ***( see copyright.txt file at root folder )*******************************/
 
 #include <QPainter>
-#include <QtMath>
+#include <cmath>
 
 #include "lamp.h"
 #include "itemlibrary.h"
@@ -98,7 +98,7 @@ void Lamp::updateStep()
 
 void Lamp::voltChanged()
 {
-    m_current = qFabs( m_ePin[0]->getVoltage()-m_ePin[1]->getVoltage() )*m_admit;
+    m_current = std::fabs( m_ePin[0]->getVoltage()-m_ePin[1]->getVoltage() )*m_admit;
     updateVI();
 }
 

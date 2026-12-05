@@ -4,7 +4,7 @@
  ***( see copyright.txt file at root folder )*******************************/
 
 #include <iostream>
-#include <QtMath>
+#include <algorithm>
 //#include <iomanip> // setw()
 
 #include "circmatrix.h"
@@ -19,10 +19,10 @@ CircMatrix::CircMatrix()
 }
 CircMatrix::~CircMatrix(){}
 
-void CircMatrix::createMatrix( QList<eNode*> &eNodeList )
+void CircMatrix::createMatrix( std::vector<eNode*>& eNodeList )
 {
     m_eNodeList = &eNodeList;
-    m_numEnodes = eNodeList.size();
+    m_numEnodes = static_cast<int>( eNodeList.size() );
 
     m_circMatrix.clear();
     m_coefVect.clear();
@@ -34,27 +34,29 @@ void CircMatrix::createMatrix( QList<eNode*> &eNodeList )
     analyze();
 }
 
-void CircMatrix::addConnections( int enodNum, QList<int>* nodeGroup, QList<int>* allNodes )
+void CircMatrix::addConnections( int enodNum, std::vector<int>* nodeGroup, std::vector<int>* allNodes )
 {
-    nodeGroup->append( enodNum );
-    allNodes->removeOne( enodNum );
+    nodeGroup->push_back( enodNum );
+    auto nodeIt = std::find( allNodes->begin(), allNodes->end(), enodNum );
+    if( nodeIt != allNodes->end() ) allNodes->erase( nodeIt );
 
     eNode* enod = m_eNodeList->at( enodNum );
     enod->setSingle( false );
 
-    QList<int> cons = enod->getConnections();
+    const std::vector<int>& cons = enod->getConnections();
 
     for( int nodeNum : cons )
     {
         if( nodeNum < 0 ) continue;
-        if( !nodeGroup->contains( nodeNum ) ) addConnections( nodeNum, nodeGroup, allNodes );
+        if( std::find( nodeGroup->begin(), nodeGroup->end(), nodeNum ) == nodeGroup->end() )
+            addConnections( nodeNum, nodeGroup, allNodes );
     }
 }
 
 void CircMatrix::analyze()
 {
-    QList<int> allNodes;
-    for( int i=0; i<m_numEnodes; i++ ) allNodes.append( i );
+    std::vector<int> allNodes;
+    for( int i=0; i<m_numEnodes; i++ ) allNodes.push_back( i );
 
     m_aList.clear();
     m_aFaList.clear();
@@ -63,10 +65,10 @@ void CircMatrix::analyze()
     int group = 0;
     int singleNode = 0;
 
-    while( !allNodes.isEmpty() ) // Get a list of groups of nodes interconnected
+    while( !allNodes.empty() ) // Get a list of groups of nodes interconnected
     {
-        QList<int> nodeGroup;
-        addConnections( allNodes.first(), &nodeGroup, &allNodes ); // Get a group of nodes interconnected
+        std::vector<int> nodeGroup;
+        addConnections( allNodes.front(), &nodeGroup, &allNodes ); // Get a group of nodes interconnected
 
         int numEnodes = nodeGroup.size();
         if( numEnodes==1 )           // Sigle nodes do by themselves
@@ -78,7 +80,7 @@ void CircMatrix::analyze()
             dp_matrix_t a;
             d_matrix_t ap;
             dp_vector_t b;
-            QList<eNode*> eNodeActive;
+            std::vector<eNode*> eNodeActive;
 
             a.resize( numEnodes, dp_vector_t( numEnodes, 0 ) );
             ap.resize( numEnodes, d_vector_t( numEnodes, 0 ) );
@@ -87,24 +89,24 @@ void CircMatrix::analyze()
             int ny=0;
             for( int y=0; y<m_numEnodes; ++y )    // Copy data to reduced Matrix
             {
-                if( !nodeGroup.contains( y ) ) continue;
+                if( std::find( nodeGroup.begin(), nodeGroup.end(), y ) == nodeGroup.end() ) continue;
                 int nx=0;
                 for( int x=0; x<m_numEnodes; ++x )
                 {
-                    if( !nodeGroup.contains( x ) ) continue;
+                    if( std::find( nodeGroup.begin(), nodeGroup.end(), x ) == nodeGroup.end() ) continue;
                     a[nx][ny] = &(m_circMatrix[x][y]);
                     nx++;
                 }
                 b[ny] = &(m_coefVect[y]);
                 eNode* node = m_eNodeList->at(y);
                 node->setNodeGroup( group );
-                eNodeActive.append( node );
+                eNodeActive.push_back( node );
                 ny++;
             }
-            m_aList.append( a );
-            m_aFaList.append( ap );
-            m_bList.append( b );
-            m_eNodeActList.append( eNodeActive );
+            m_aList.push_back( a );
+            m_aFaList.push_back( ap );
+            m_bList.push_back( b );
+            m_eNodeActList.push_back( eNodeActive );
             group++;
         }
     }
@@ -120,15 +122,15 @@ void CircMatrix::analyze()
 bool CircMatrix::solveMatrix()
 {
     bool ok = true;
-    for( int i=0; i<m_bList.size(); ++i )
+    for( std::size_t i=0; i<m_bList.size(); ++i )
     {
         if( !m_admitChanged[i] && !m_currChanged[i] ) continue;
 
         m_eNodeActive = &(m_eNodeActList[i]);
         int n = m_eNodeActive->size();
 
-        if( m_admitChanged[i] ) factorMatrix( n, i );
-        if( !luSolve( n, i ) ) ok = false;
+        if( m_admitChanged[i] ) factorMatrix( n, static_cast<int>( i ) );
+        if( !luSolve( n, static_cast<int>( i ) ) ) ok = false;
 
         m_currChanged[i]  = false;
         m_admitChanged[i] = false;

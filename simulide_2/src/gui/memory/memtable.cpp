@@ -39,7 +39,7 @@ MemTable::MemTable( QWidget* parent, int dataSize, int wordBytes )
     connect( actionLoad_Memory_Table, &QAction::triggered, this, &MemTable::loadTable );
 }
 
-void MemTable::updateTable( QVector<int>* data )
+void MemTable::updateTable( std::vector<int>* data )
 {
     if( ++m_updtCount >= 10 ) m_updtCount = 0;
     else                      return;
@@ -89,19 +89,20 @@ void MemTable::setCellValue( int address, int val )
     table->item( row, colAscii )->setData( 0, valS );
 }
 
-void MemTable::setData( QVector<int>* data, int wordBytes )
+void MemTable::setData( std::vector<int>* data, int wordBytes )
 {
     m_data = data;
 
-    if( data->size() != m_dataSize
-      || wordBytes   != m_wordBytes )
+    if( static_cast<int>( data->size() ) != m_dataSize
+      || wordBytes != m_wordBytes )
     {
         m_wordBytes = wordBytes;
         m_cellBytes = wordBytes;
         m_byteRatio = 1;
-        resizeTable( data->size() );
+        resizeTable( static_cast<int>( data->size() ) );
     }
-    for( int i=0; i<data->size(); ++i ) setValue( i, data->at(i) );
+    for( std::size_t i=0; i<data->size(); ++i )
+        setValue( static_cast<int>( i ), data->at( i ) );
 }
 
 void MemTable::setCellBytes( int bytes )
@@ -240,10 +241,10 @@ void MemTable::on_table_itemChanged( QTableWidgetItem* item )
 
     if( ok )
     {
-        if( m_data) m_data->replace( dataAddr, val );
+        if( m_data ) (*m_data)[dataAddr] = val;
         emit dataChanged( dataAddr, val );
     }
-    else if( m_data) setValue( dataAddr, m_data->at( dataAddr ) );
+    else if( m_data ) setValue( dataAddr, m_data->at( dataAddr ) );
 
     if( running ) Simulator::self()->resumeSim();
 
@@ -268,10 +269,10 @@ void MemTable::on_context_menu_requested( const QPoint &pos )
 
 void MemTable::saveTable()
 {
-    if (m_data)
-        MemData::saveData( m_data );
-    else {
-        QVector<int> data { toIntVector() };
+    if( m_data ) MemData::saveData( m_data );
+    else
+    {
+        std::vector<int> data = toIntVector();
         MemData::saveData( &data );
     }
 
@@ -279,14 +280,13 @@ void MemTable::saveTable()
 
 void MemTable::loadTable()
 {
-    QVector<int> oldData { toIntVector() };
-    QVector<int> data(m_dataSize);
+    std::vector<int> oldData = toIntVector();
+    std::vector<int> data( m_dataSize );
     if ( MemData::loadData( &data,false ) ) {
         for( int i=0; i<m_dataSize; ++i ) {
             if ( oldData[i] != data[i] ) {
                 setValue(i, data[i]);
-                if ( m_data )
-                    m_data->replace(i, data[i]);
+                if( m_data ) (*m_data)[i] = data[i];
                 emit dataChanged(i, data[i]);
             }
         }
@@ -312,9 +312,9 @@ QString MemTable::valToHex( int val, int bytes )
     return sval;
 }
 
-QVector<int> MemTable::toIntVector()
+std::vector<int> MemTable::toIntVector()
 {
-    QVector<int> data( m_dataSize );
+    std::vector<int> data( m_dataSize );
     int rows = m_dataSize/16;
     if ( m_dataSize%16 ) rows++;
     int i = 0;

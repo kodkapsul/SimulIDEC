@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <deque>
+
 #include "mcu8bits.h"
 
 /*enum EM8051_EXCEPTION
@@ -77,7 +79,7 @@ class I51Core : public Mcu8bits, public eElement
         uint8_t  m_opcode;
         uint8_t* m_acc;
         
-        QVector<uint8_t> m_readOp;
+        std::deque<uint8_t> m_readOp;
         uint16_t m_opAddr;
         uint8_t m_addrMode;
         uint8_t m_op0;

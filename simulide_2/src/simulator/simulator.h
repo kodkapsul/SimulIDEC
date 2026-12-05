@@ -5,7 +5,10 @@
 
 #pragma once
 
+#include <map>
+#include <chrono>
 #include <string>
+#include <vector>
 
 //#define DEBUG_EVENTS
 
@@ -23,7 +26,6 @@ enum simState_t{
     SIM_DEBUG,
 };
 
-#include <QElapsedTimer>
 #include <QFuture>
 
 class BaseProcessor;
@@ -119,6 +121,7 @@ class Simulator : public QObject
         inline void solveMatrix();
 
         inline void clearEventList();
+        uint64_t elapsedNsecs() const;
 
         //inline void stopTimer();
         //inline void initTimer();
@@ -136,18 +139,18 @@ class Simulator : public QObject
 
         CircMatrix* m_matrix;
 
-        QMap<int, std::string> m_errors;
-        QMap<int, std::string> m_warnings;
+        std::map<int, std::string> m_errors;
+        std::map<int, std::string> m_warnings;
 
-        QList<eNode*> m_eNodeList;
+        std::vector<eNode*> m_eNodeList;
 
         eNode*    m_changedNode;
         eElement* m_voltChanged;
         eElement* m_nonLinear;
 
-        QList<eElement*> m_elementList;
-        QList<Updatable*> m_updateList;
-        QList<Socket*> m_socketList;
+        std::vector<eElement*> m_elementList;
+        std::vector<Updatable*> m_updateList;
+        std::vector<Socket*> m_socketList;
 
         volatile simState_t m_state;
         simState_t m_oldState;
@@ -185,6 +188,6 @@ class Simulator : public QObject
         uint64_t m_updtTime;
         double   m_simLoad;
 
-        QElapsedTimer m_RefTimer;
+        std::chrono::steady_clock::time_point m_refStartTime;
         AnalogClock m_analogClock;
 };

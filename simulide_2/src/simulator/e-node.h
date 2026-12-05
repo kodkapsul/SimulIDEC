@@ -5,7 +5,7 @@
 
 #pragma once
 
-#include<QHash>
+#include <vector>
 
 #include "stdstring.h"
 
@@ -62,9 +62,9 @@ class eNode
 
         void addNodeComp( Node* n );
 
-        QList<ePin*> getEpins() { return m_ePinList; }
+        const std::vector<ePin*>& getEpins() const { return m_ePinList; }
 
-        QList<int> getConnections();
+        const std::vector<int>& getConnections() const;
 
         eNode* nextCH;
 
@@ -102,7 +102,7 @@ class eNode
 
         std::string m_id;
 
-        QList<ePin*> m_ePinList;
+        std::vector<ePin*> m_ePinList;
 
         CallBackElement* m_voltChEl;
         CallBackElement* m_nonLinEl;
@@ -112,8 +112,8 @@ class eNode
         Connection* m_firstCurrent; // Stamp value in Current Vector
         Connection* m_nodeAdmit;
 
-        QList<int> m_nodeList;
-        QList<Node*> m_nodeCompList;
+        std::vector<int> m_nodeList;
+        std::vector<Node*> m_nodeCompList;
 
         double m_totalCurr;
         double m_totalAdmit;

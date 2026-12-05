@@ -5,11 +5,10 @@
 
 #pragma once
 
-#include <QList>
 #include <QString>
-
 #include <map>
 #include <string>
+#include <vector>
 
 #include "mcutypes.h"
 #include "stdstring.h"
@@ -79,8 +78,8 @@ class Interrupt
         bool m_remember;
         bool m_continuous;
 
-        QList<McuModule*> m_callBacks;
-        QList<McuModule*> m_exitCallBacks;
+        std::vector<McuModule*> m_callBacks;
+        std::vector<McuModule*> m_exitCallBacks;
 };
 
 //------------------------               ------------------------

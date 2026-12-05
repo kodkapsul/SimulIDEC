@@ -3,6 +3,7 @@
  *                                                                         *
  ***( see copyright.txt file at root folder )*******************************/
 
+#include <algorithm>
 #include <math.h>
 
 #include "memory.h"
@@ -116,7 +117,7 @@ void Memory::stamp()                   // Called at Simulation Start
     for( IoPin* pin : m_outPin ) pin->setPinMode( input );
     IoComponent::initState();
 
-    if( !m_persistent ) m_ram.fill( 0 );
+    if( !m_persistent ) std::fill( m_ram.begin(), m_ram.end(), 0 );
 
     for( uint i=0; i<m_inpPin.size(); ++i )
         m_inpPin[i]->changeCallBack( this, m_asynchro );
@@ -187,14 +188,14 @@ void Memory::setAsynchro( bool a )
 void Memory::setMem( QString m )
 {
     if( m.isEmpty() ) return;
-    MemData::setMem( &m_ram, m );
+    MemData::setMem( &m_ram, m.toStdString() );
 }
 
 QString Memory::getMem()
 {
     QString m;
     if( !m_persistent ) return m;
-    return MemData::getMem( &m_ram );
+    return QString::fromStdString( MemData::getMem( &m_ram ) );
 }
 
 void Memory::updatePins()
@@ -233,7 +234,7 @@ void Memory::setAddrBits( int bits )
     if( bits == 0 ) bits = 8;
     if( bits > 24 ) bits = 24;
 
-    m_ram.resize( pow( 2, bits ) );
+    m_ram.resize( static_cast<std::size_t>( pow( 2, bits ) ) );
     
     if( Simulator::self()->isRunning() ) CircuitWidget::self()->powerCircOff();
     
@@ -333,7 +334,7 @@ void Memory::saveData() { MemData::saveData( &m_ram, m_dataBits ); }
 
 void Memory::slotShowTable()
 {
-    MemData::showTable( m_ram.size(), m_dataBytes );
+    MemData::showTable( static_cast<int>( m_ram.size() ), m_dataBytes );
     if( m_persistent ) m_memTable->setWindowTitle( "ROM: "+idLabel() );
     else               m_memTable->setWindowTitle( "RAM: "+idLabel() );
     m_memTable->setData( &m_ram, m_dataBytes );

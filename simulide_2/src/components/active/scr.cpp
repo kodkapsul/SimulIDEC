@@ -5,7 +5,7 @@
 
 #include <QPainter>
 
-#include <QtMath>
+#include <cmath>
 
 #include "scr.h"
 #include "itemlibrary.h"
@@ -128,7 +128,7 @@ void SCR::voltChanged()
 {
     double voltAC = m_pin[0]->getVoltage() - m_pin[1]->getVoltage();
     double voltGC = m_pin[2]->getVoltage() - m_pin[1]->getVoltage();
-    if( qFabs( voltAC ) < .01 && qFabs( voltGC ) < .01 ) return;  // Converged
+    if( std::fabs( voltAC ) < .01 && std::fabs( voltGC ) < .01 ) return;  // Converged
     Simulator::self()->notCorverged();
 
     double anodCurr =  m_resistor->current();

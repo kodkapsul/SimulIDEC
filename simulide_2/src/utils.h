@@ -5,7 +5,7 @@
 
 #pragma once
 
-#include <QtMath>
+#include <cmath>
 #include <QList>
 
 class QDomDocument;
@@ -23,24 +23,24 @@ class Pin;
 
 #define valToUnit( val, mult, decimals ) \
     mult = " p";\
-    if( qFabs( val ) > 999 ) { \
+    if( std::fabs( val ) > 999 ) { \
         val /= 1e3; mult = " n"; \
-        if( qFabs( val ) > 999 ) { \
+        if( std::fabs( val ) > 999 ) { \
             val /= 1e3; mult = " u"; \
-            if( qFabs( val ) > 999 ) { \
+            if( std::fabs( val ) > 999 ) { \
                 val /= 1e3; mult = " m"; \
-                if( qFabs( val ) > 999 ) { \
+                if( std::fabs( val ) > 999 ) { \
                     val /= 1e3; mult = " "; \
-                    if( qFabs( val ) > 999 ) { \
+                    if( std::fabs( val ) > 999 ) { \
                         val /= 1e3; mult = " k"; \
-                        if( qFabs( val ) > 999 ) { \
+                        if( std::fabs( val ) > 999 ) { \
                             val /= 1e3; mult = " M"; \
-                            if( qFabs( val ) > 999 ) { \
+                            if( std::fabs( val ) > 999 ) { \
                                 val /= 1e3; mult = " G"; \
     }}}}}}} \
-    if     ( qFabs( val ) < 10)   decimals = 3; \
-    else if( qFabs( val ) < 100)  decimals = 2; \
-    else if( qFabs( val ) < 1000) decimals = 1;
+    if     ( std::fabs( val ) < 10)   decimals = 3; \
+    else if( std::fabs( val ) < 100)  decimals = 2; \
+    else if( std::fabs( val ) < 1000) decimals = 1;
 
 double getMultiplier( QString mult );
 QString multToValStr( double value, QString mult );

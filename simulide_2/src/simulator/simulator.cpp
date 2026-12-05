@@ -4,7 +4,6 @@
  ***( see copyright.txt file at root folder )*******************************/
 
 #include <qtconcurrentrun.h>
-#include <QHash>
 #include <QString>
 #include <algorithm>
 #include <math.h>
@@ -58,7 +57,7 @@ Simulator::Simulator( QObject* parent )
     resetSim();
     CircuitWidget::self()->setMsg( " "+tr("Stopped")+" ", 1 );
 
-    m_RefTimer.start();
+    m_refStartTime = std::chrono::steady_clock::now();
 }
 Simulator::~Simulator()
 {
@@ -101,7 +100,7 @@ void Simulator::timerEvent( QTimerEvent* e )  //update at m_timerTick_ms rate (5
     m_maxfinds = 0;
 #endif
 
-    uint64_t currentTime = m_RefTimer.nsecsElapsed();
+    uint64_t currentTime = elapsedNsecs();
     double fps = 1e9/(currentTime-m_timerTime);
     m_realFPS = (m_realFPS*9+fps)/10;
     m_timerTime = currentTime;
@@ -109,7 +108,9 @@ void Simulator::timerEvent( QTimerEvent* e )  //update at m_timerTick_ms rate (5
     if( m_error )
     {
         CircuitWidget::self()->powerCircOff();
-        CircuitWidget::self()->setError( QString::fromStdString( m_errors.value( m_error ) ) );
+        auto error = m_errors.find( m_error );
+        const std::string message = error == m_errors.end() ? std::string() : error->second;
+        CircuitWidget::self()->setError( QString::fromStdString( message ) );
         return;
     }
     else if( m_warning > 0 )
@@ -120,8 +121,12 @@ void Simulator::timerEvent( QTimerEvent* e )  //update at m_timerTick_ms rate (5
             m_warning = 0;
         }else{
             int type = (m_warning < 100)? 1:2;
+            auto warning = m_warnings.find( m_warning );
+            const std::string message = warning == m_warnings.end()
+                                      ? std::string()
+                                      : warning->second;
             CircuitWidget::self()->setMsg(
-                QString::fromStdString( m_warnings.value( m_warning ) ), type );
+                QString::fromStdString( message ), type );
             m_warning = -10;
         }
     }
@@ -171,13 +176,17 @@ void Simulator::timerEvent( QTimerEvent* e )  //update at m_timerTick_ms rate (5
         }
         for( eNode* node : m_eNodeList) node->updateCurrents();
 
-        QList<Node*> nodeCompList = Circuit::self()->m_nodeList;
+        std::vector<Node*> nodeCompList( Circuit::self()->m_nodeList.begin(),
+                                         Circuit::self()->m_nodeList.end() );
         int counter = 0;
-        while( !nodeCompList.isEmpty() )
+        while( !nodeCompList.empty() )
         {
-            for( Node* node : nodeCompList )
-                if( node->hasCurrents() )
-                    nodeCompList.removeOne( node );
+            auto nodeIt = nodeCompList.begin();
+            while( nodeIt != nodeCompList.end() )
+            {
+                if( (*nodeIt)->hasCurrents() ) nodeIt = nodeCompList.erase( nodeIt );
+                else ++nodeIt;
+            }
             counter++;
             if( counter > 100 ) break;
         }
@@ -185,7 +194,7 @@ void Simulator::timerEvent( QTimerEvent* e )  //update at m_timerTick_ms rate (5
     }
 
     // Calculate Real Simulation Speed
-    m_refTime  = m_RefTimer.nsecsElapsed();
+    m_refTime  = elapsedNsecs();
     uint64_t deltaRefTime = m_refTime-m_lastRefT;
     if( deltaRefTime >= 1e9 )               // We want steps per 1 Sec = 1e9 ns
     {
@@ -199,7 +208,7 @@ void Simulator::timerEvent( QTimerEvent* e )  //update at m_timerTick_ms rate (5
     }
     InfoWidget::self()->setCircTime( m_tStep );
 
-    m_guiTime += m_RefTimer.nsecsElapsed()-m_timerTime; // Time in this function
+    m_guiTime += elapsedNsecs()-m_timerTime; // Time in this function
 }
 
 //void Simulator::runCircuit()
@@ -236,7 +245,7 @@ void Simulator::timerEvent( QTimerEvent* e )  //update at m_timerTick_ms rate (5
 //        solveCircuit();
 //        if( m_state < SIM_RUNNING ) break;
 //    }
-//    m_loopTime = m_RefTimer.nsecsElapsed();
+//    m_loopTime = elapsedNsecs();
 //
 //    if     ( m_state >  SIM_WAITING ) m_circTime = endRun;
 //    //else if( m_state == SIM_WAITING ) m_state = SIM_PAUSED;
@@ -285,7 +294,7 @@ void Simulator::runCircuit()
         solveCircuit();
         if( m_state < SIM_RUNNING ) break;
     }
-    m_loopTime = m_RefTimer.nsecsElapsed();
+    m_loopTime = elapsedNsecs();
 
     if     ( m_state >  SIM_WAITING ) m_circTime = endRun;
     //else if( m_state == SIM_WAITING ) m_state = SIM_PAUSED;
@@ -417,10 +426,10 @@ void Simulator::startSim( bool paused )
     }
 
     qDebug() <<"  Initializing "<< m_eNodeList.size()<< "\teNodes";
-    for( int i=0; i<m_eNodeList.size(); i++ )         // Initialize eNodes
+    for( std::size_t i=0; i<m_eNodeList.size(); ++i ) // Initialize eNodes
     {
-        eNode* enode = m_eNodeList.at(i);
-        enode->setNodeNumber( i );
+        eNode* enode = m_eNodeList[i];
+        enode->setNodeNumber( static_cast<int>( i ) );
         enode->initialize();
         //qDebug() << "initializing  "<< enode->itemId();
     }
@@ -449,7 +458,7 @@ void Simulator::startSim( bool paused )
     else m_state = SIM_RUNNING;
 
     if( m_timerId != 0 ) this->killTimer( m_timerId );               // Stop Timer
-    m_refTime  = m_RefTimer.nsecsElapsed();
+    m_refTime  = elapsedNsecs();
     m_loopTime = m_refTime;
     m_timerTime = m_loopTime;
     m_realFPS = m_fps;
@@ -594,24 +603,51 @@ void Simulator::cancelEvents( eElement* el )
 }   }
 
 void Simulator::addToEnodeList( eNode* nod )
-{ if( !m_eNodeList.contains(nod) ) m_eNodeList.append( nod ); }
+{
+    if( std::find( m_eNodeList.begin(), m_eNodeList.end(), nod ) == m_eNodeList.end() )
+        m_eNodeList.push_back( nod );
+}
+
+uint64_t Simulator::elapsedNsecs() const
+{
+    return std::chrono::duration_cast<std::chrono::nanoseconds>(
+               std::chrono::steady_clock::now() - m_refStartTime ).count();
+}
 
 void Simulator::addToElementList( eElement* el )
-{ if( !m_elementList.contains(el) ) m_elementList.append(el); }
+{
+    if( std::find( m_elementList.begin(), m_elementList.end(), el ) == m_elementList.end() )
+        m_elementList.push_back( el );
+}
 
 void Simulator::remFromElementList( eElement* el )
-{ m_elementList.removeOne(el); }
+{
+    auto item = std::find( m_elementList.begin(), m_elementList.end(), el );
+    if( item != m_elementList.end() ) m_elementList.erase( item );
+}
 
 void Simulator::addToUpdateList( Updatable* el )
-{ if( !m_updateList.contains(el) ) m_updateList.append(el); }
+{
+    if( std::find( m_updateList.begin(), m_updateList.end(), el ) == m_updateList.end() )
+        m_updateList.push_back( el );
+}
 
 void Simulator::remFromUpdateList( Updatable* el )
-{ m_updateList.removeOne(el); }
+{
+    auto item = std::find( m_updateList.begin(), m_updateList.end(), el );
+    if( item != m_updateList.end() ) m_updateList.erase( item );
+}
 
 void Simulator::addToSocketList( Socket* el )
-{ if( !m_socketList.contains(el) ) m_socketList.append(el); }
+{
+    if( std::find( m_socketList.begin(), m_socketList.end(), el ) == m_socketList.end() )
+        m_socketList.push_back( el );
+}
 
 void Simulator::remFromSocketList( Socket* el )
-{ m_socketList.removeOne(el); }
+{
+    auto item = std::find( m_socketList.begin(), m_socketList.end(), el );
+    if( item != m_socketList.end() ) m_socketList.erase( item );
+}
 
 #include "moc_simulator.cpp"

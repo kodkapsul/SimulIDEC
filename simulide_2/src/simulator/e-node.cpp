@@ -4,6 +4,7 @@
  ***( see copyright.txt file at root folder )*******************************/
 
 #include <math.h>
+#include <algorithm>
 
 #include "e-node.h"
 #include "node.h"
@@ -92,7 +93,8 @@ void eNode::addConnection( ePin* epin, eNode* node )
     conn->next = m_nodeAdmit;  // Prepend
     m_nodeAdmit = conn;
 
-    if( !m_nodeList.contains( conn->nodeNum ) ) m_nodeList.append( conn->nodeNum ); // Used by CircMatrix
+    if( std::find( m_nodeList.begin(), m_nodeList.end(), conn->nodeNum ) == m_nodeList.end() )
+        m_nodeList.push_back( conn->nodeNum ); // Used by CircMatrix
 }
 
 void eNode::stampAdmitance( ePin* epin, double admit ) // Be sure msg doesn't come from this node
@@ -124,7 +126,8 @@ void eNode::addSingAdm( ePin* epin, eNode* node, double admit )
         conn->next = m_nodeAdmit;  // Prepend
         m_nodeAdmit = conn;
     }
-    if( !m_nodeList.contains( conn->nodeNum ) ) m_nodeList.append( conn->nodeNum ); // Used by CircMatrix
+    if( std::find( m_nodeList.begin(), m_nodeList.end(), conn->nodeNum ) == m_nodeList.end() )
+        m_nodeList.push_back( conn->nodeNum ); // Used by CircMatrix
     m_admitChanged = true;
     changed();
 }
@@ -277,11 +280,15 @@ void  eNode::setVolt( double v )
 }
 
 void eNode::addEpin( ePin* epin )
-{ if( !m_ePinList.contains(epin)) m_ePinList.append(epin); }
+{
+    if( std::find( m_ePinList.begin(), m_ePinList.end(), epin ) == m_ePinList.end() )
+        m_ePinList.push_back( epin );
+}
 
 void eNode::remEpin( ePin* epin )
 {
-    if( m_ePinList.contains(epin) ) m_ePinList.removeOne( epin );
+    auto pinIt = std::find( m_ePinList.begin(), m_ePinList.end(), epin );
+    if( pinIt != m_ePinList.end() ) m_ePinList.erase( pinIt );
 }
 
 void eNode::clear()
@@ -293,7 +300,7 @@ void eNode::clear()
     m_nodeCompList.clear();
 }
 
-QList<int> eNode::getConnections()
+const std::vector<int>& eNode::getConnections() const
 { return m_nodeList; }
 
 void eNode::voltChangedCallback( eElement* el )
@@ -344,7 +351,8 @@ void eNode::addToNoLinList( eElement* el )
 
 void eNode::addNodeComp( Node* n )
 {
-    if( !m_nodeCompList.contains( n ) ) m_nodeCompList.append( n );
+    if( std::find( m_nodeCompList.begin(), m_nodeCompList.end(), n ) == m_nodeCompList.end() )
+        m_nodeCompList.push_back( n );
 }
 
 void eNode::updateConnectors()

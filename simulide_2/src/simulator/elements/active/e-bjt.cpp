@@ -4,7 +4,7 @@
  ***( see copyright.txt file at root folder )*******************************/
 // Based on Falstad Circuit Simulator BJT model: https://falstad.com
 
-#include <QtMath>
+#include <cmath>
 
 #include "e-bjt.h"
 #include "e-pin.h"
@@ -27,7 +27,7 @@ eBJT::eBJT( std::string id )
 
     m_vt = 0.025865;
     m_satCur = 1e-13;
-    m_vCrit = m_vt*qLn( m_vt/(qSqrt(2)*m_satCur) );
+    m_vCrit = m_vt*std::log( m_vt/(std::sqrt(2)*m_satCur) );
 }
 eBJT::~eBJT(){}
 
@@ -95,13 +95,13 @@ void eBJT::voltChanged()
     double voltBE = voltB-voltE;
 
     if( m_changed ) m_changed = false;      // Forze recalculation
-    else if( qFabs(voltBC-m_voltBC) < .01
-          && qFabs(voltBE-m_voltBE) < .01 )
+    else if( std::fabs(voltBC-m_voltBC) < .01
+          && std::fabs(voltBE-m_voltBE) < .01 )
         { m_step = 0; return; }
     Simulator::self()->notCorverged();
 
     m_step += .1;
-    double gmin = m_satCur*1e-2*qExp( m_step );
+    double gmin = m_satCur*1e-2*std::exp( m_step );
     if( gmin > .1 ) gmin = .1;
 
     voltBC = pnp*limitStep( pnp*voltBC, pnp*m_voltBC );
@@ -110,8 +110,8 @@ void eBJT::voltChanged()
     m_voltBE = voltBE;
 
     double pcoef = pnp/m_vt;
-    double expBC = qExp( voltBC*pcoef );
-    double expBE = qExp( voltBE*pcoef );
+    double expBC = std::exp( voltBC*pcoef );
+    double expBE = std::exp( voltBE*pcoef );
 
     double ie = pnp*m_satCur*(-(expBE-1)/m_fgain + (expBC-1) );
     double ic = pnp*m_satCur*( (expBE-1) - (expBC-1)/m_rgain );
@@ -140,13 +140,13 @@ void eBJT::voltChanged()
 
 double eBJT::limitStep( double vnew, double vold )
 {
-    if( vnew > m_vCrit && qFabs(vnew-vold) > (2*m_vt) ){
+    if( vnew > m_vCrit && std::fabs(vnew-vold) > (2*m_vt) ){
         if( vold > 0 ){
             double arg = 1+(vnew-vold)/m_vt;
-            if( arg > 0 )  vnew = vold + m_vt*qLn( arg );
+            if( arg > 0 )  vnew = vold + m_vt*std::log( arg );
             else           vnew = m_vCrit;
         }
-        else vnew = m_vt*qLn( vnew/m_vt );
+        else vnew = m_vt*std::log( vnew/m_vt );
     }
     return vnew;
 }
@@ -161,6 +161,6 @@ void eBJT::setGain( double gain )
 void eBJT::setThreshold( double vCrit )
 {
     m_vCrit = vCrit;
-    m_satCur = m_vt/(qExp( vCrit/m_vt )*qSqrt(2));
+    m_satCur = m_vt/(std::exp( vCrit/m_vt )*std::sqrt(2));
     m_changed = true;
 }

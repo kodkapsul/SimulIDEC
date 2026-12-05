@@ -5,7 +5,7 @@
 
 #include <QPainter>
 //#include <QDebug>
-#include <QtMath>
+#include <cmath>
 
 #include "triac.h"
 #include "itemlibrary.h"
@@ -139,8 +139,8 @@ void Triac::voltChanged()
     double currentG = m_resistGa->current();
     bool state = m_state;
 //qDebug() << "Triac::voltChanged"<<current1 <<currentG;
-    if( qFabs(current1) < m_holdCurr ) state = false; /// Mingw needs qFabs
-    if( qFabs(currentG) > m_trigCurr ) state = true;
+    if( std::fabs(current1) < m_holdCurr ) state = false;
+    if( std::fabs(currentG) > m_trigCurr ) state = true;
 
     if( m_state != state )
     {

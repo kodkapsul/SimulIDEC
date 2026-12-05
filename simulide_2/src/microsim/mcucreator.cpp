@@ -172,7 +172,7 @@ double parseDoubleOrZero( const std::string& value )
 }
 }
 
-QList<DisplayArea*> McuCreator::m_displays;
+std::vector<DisplayArea*> McuCreator::m_displays;
 bool McuCreator::m_console;
 
 std::string McuCreator::m_core;
@@ -322,8 +322,8 @@ int McuCreator::processFile( std::string fileName )
                     SubCircuit* subC = Circuit::self()->getSubcircuit();
                     QString group = e.attribute("name");
 
-                    QList<ComProperty*> mcuProps;
-                    QList<ComProperty*> subProps;
+                    std::vector<ComProperty*> mcuProps;
+                    std::vector<ComProperty*> subProps;
 
                     QDomNode node = e.firstChild();
                     while( !node.isNull() )
@@ -341,8 +341,8 @@ int McuCreator::processFile( std::string fileName )
 
                             ComProperty* p = cpu->addProperty( name, label, type, unit );
 
-                            if( el.attribute("add") == "true" ) subProps.append( p );
-                            else                                mcuProps.append( p );
+                            if( el.attribute("add") == "true" ) subProps.push_back( p );
+                            else                                mcuProps.push_back( p );
                         }
                         node = node.nextSibling();
                     }
@@ -350,14 +350,22 @@ int McuCreator::processFile( std::string fileName )
                     if( pg ){
                         for( ComProperty* p : mcuProps ) m_mcuComp->addProperty( group, p );
                     }
-                    else m_mcuComp->addPropGroup( {group, mcuProps, 0} );
+                    else{
+                        QList<ComProperty*> properties;
+                        for( ComProperty* property : mcuProps ) properties.append( property );
+                        m_mcuComp->addPropGroup( {group, properties, 0} );
+                    }
 
                     if( subC ){
                         pg = subC->getPropGroup( group );
                         if( pg ){
                             for( ComProperty* p : subProps ) subC->addProperty( group, p/*, false*/ ); // If false properties are saved but not set at circuit open
                         }
-                        else subC->addPropGroup( {group, subProps, 0}/*, false*/ );
+                        else{
+                            QList<ComProperty*> properties;
+                            for( ComProperty* property : subProps ) properties.append( property );
+                            subC->addPropGroup( {group, properties, 0}/*, false*/ );
+                        }
                     }
                 }
                 node = node.nextSibling();
@@ -369,7 +377,7 @@ int McuCreator::processFile( std::string fileName )
         }
         else mcu->m_cpu = new Mcu8bits( mcu );
 
-        if( m_displays.size() )
+        if( !m_displays.empty() )
         {
             mcu->m_cpu->createWatcher();
             for( DisplayArea* display : m_displays )
@@ -441,8 +449,7 @@ void McuCreator::createRomMem( uint32_t size )
     if( size == 0 ) return;
 
     mcu->m_romSize = size;
-    mcu->m_eeprom.resize( size );
-    mcu->m_eeprom.fill( 0xFF );
+    mcu->m_eeprom.assign( size, 0xFF );
 }
 
 void McuCreator::createEeprom( QDomElement* e )
@@ -1493,7 +1500,7 @@ void McuCreator::createDisplay( QDomElement* e )
     bool embed = e->attribute("embeed") == "true";
     display->setEmbed( embed );
     if( embed ) m_mcuComp->setBackData( display->getBackData() ); // Display in Package
-    else        m_displays.append( display );                     // Display in Mcu Monitor
+    else        m_displays.push_back( display );                  // Display in Mcu Monitor
 }
 
 void McuCreator::createStack( QDomElement* s )

@@ -9,6 +9,8 @@
 #include "iocomponent.h"
 #include "memdata.h"
 
+#include <vector>
+
 class LibraryItem;
 
 class I2CRam : public IoComponent, public TwiModule, public MemData
@@ -48,7 +50,7 @@ class I2CRam : public IoComponent, public TwiModule, public MemData
         void contextMenu( QGraphicsSceneContextMenuEvent* event, QMenu* menu ) override;
 
     private:
-        QVector<int> m_ram;
+        std::vector<int> m_ram;
         int m_size;
         int m_addrPtr;
         int m_phase;

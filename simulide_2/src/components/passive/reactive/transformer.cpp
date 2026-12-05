@@ -4,7 +4,7 @@
  ***( see copyright.txt file at root folder )*******************************/
 
 #include <QPainter>
-#include <QtMath>
+#include <cmath>
 
 #include "transformer.h"
 #include "itemlibrary.h"
@@ -89,7 +89,7 @@ void Transformer::stamp()
         for( int j=0; j<i; ++j )
         {
             eCoil* coilj = m_coils.at(j);
-            admit[i][j] = admit[j][i] = m_coupCoeff*qSqrt( coili->inductance*coilj->inductance )*coili->sign*coilj->sign;
+            admit[i][j] = admit[j][i] = m_coupCoeff*std::sqrt( coili->inductance*coilj->inductance )*coili->sign*coilj->sign;
         }
     }
 

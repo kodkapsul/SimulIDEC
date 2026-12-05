@@ -28,8 +28,8 @@ Zener::Zener( QString type, QString id )
 {
     remProperty("Model");
     QStringList modelNames;
-    for( const std::string& model : m_zeners.keys() )
-        modelNames.append( QString::fromStdString( model ) );
+    for( const auto& model : m_zeners )
+        modelNames.append( QString::fromStdString( model.first ) );
     modelNames.sort();
 
     addProperty( tr("Main"),

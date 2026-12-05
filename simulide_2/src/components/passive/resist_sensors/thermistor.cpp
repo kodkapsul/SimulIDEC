@@ -4,7 +4,7 @@
  ***( see copyright.txt file at root folder )*******************************/
 
 #include <QPainter>
-#include <QtMath>
+#include <cmath>
 
 #include "thermistor.h"
 #include "itemlibrary.h"
@@ -56,7 +56,7 @@ void Thermistor::updateStep()
     //double k = t*t0/(t-t0);
     //double res = m_r25/pow( e, m_bVal/k );
     double k = (t0-t)/(t*t0);
-    double res = m_r25*qPow( e, m_bVal*k );
+    double res = m_r25*std::pow( e, m_bVal*k );
     eResistor::setResistance( res );
     if( m_propDialog ) m_propDialog->updtValues();
     else setValLabelText( getPropStr( showProp() ) );

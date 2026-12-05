@@ -185,9 +185,10 @@ void I51Core::readOperand()
     m_readPC++;
     if( --m_rCycles == 1 ) m_cpuState = cpu_EXEC; // All cycles
 
-    if( m_readOp.isEmpty() ) return; // All operands ready
+    if( m_readOp.empty() ) return; // All operands ready
 
-    uint8_t addrMode = m_readOp.takeFirst();
+    uint8_t addrMode = m_readOp.front();
+    m_readOp.pop_front();
 
     if( addrMode & aIMME ){
         if     ( addrMode & aORIG ) m_op0 = m_pgmData;
@@ -217,19 +218,19 @@ void I51Core::readOperand()
 
 void I51Core::operRgx() { m_op0 = m_dataMem[ m_RxAddr ]; }        //
 void I51Core::operInd() { m_op0 = readInd( I_RX_VAL ); }          //
-void I51Core::operI08() { m_readOp.append( aIMME | aORIG ); }     // m_op0 = data
-void I51Core::operDir() { m_readOp.append( aDIRE | aORIG ); }     // m_op0 = GET_RAM( data );
+void I51Core::operI08() { m_readOp.push_back( aIMME | aORIG ); }  // m_op0 = data
+void I51Core::operDir() { m_readOp.push_back( aDIRE | aORIG ); }  // m_op0 = GET_RAM( data );
 void I51Core::operACC() { m_op0 = ACC; }                          //
-void I51Core::opr2I08() { m_readOp.append( aIMME | aRELA ); }     // m_op2 = data;
-void I51Core::opr2Dir() { m_readOp.append( aDIRE | aRELA ); }     // m_op2 = GET_RAM( data );
+void I51Core::opr2I08() { m_readOp.push_back( aIMME | aRELA ); }  // m_op2 = data;
+void I51Core::opr2Dir() { m_readOp.push_back( aDIRE | aRELA ); }  // m_op2 = GET_RAM( data );
 
 void I51Core::addrRgx() { m_opAddr = m_RxAddr; }
 void I51Core::addrInd() { m_opAddr = checkAddr( I_RX_VAL );}      //
-void I51Core::addrI08() { m_readOp.append( aIMME ); }             // m_opAddr = data;
-void I51Core::addrI16() { m_readOp.append( aIMME | a16BIT_HIGH);
-                          m_readOp.append( aIMME | a16BIT_LOW); } // m_opAddr = data16;
-void I51Core::addrDir() { m_readOp.append( aDIRE ); }             // m_opAddr = data;
-void I51Core::addrBit( bool invert ) { m_readOp.append( aBIT );   // m_opAddr = addr, m_op0 = bitMask
+void I51Core::addrI08() { m_readOp.push_back( aIMME ); }          // m_opAddr = data;
+void I51Core::addrI16() { m_readOp.push_back( aIMME | a16BIT_HIGH);
+                          m_readOp.push_back( aIMME | a16BIT_LOW); } // m_opAddr = data16;
+void I51Core::addrDir() { m_readOp.push_back( aDIRE ); }          // m_opAddr = data;
+void I51Core::addrBit( bool invert ) { m_readOp.push_back( aBIT ); // m_opAddr = addr, m_op0 = bitMask
                                        m_invert = invert; }
 
 void I51Core::pushStack8( uint8_t value )

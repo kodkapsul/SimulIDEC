@@ -5,6 +5,8 @@
 
 #include <QMenu>
 
+#include <algorithm>
+
 #include "i2cram.h"
 #include "memtable.h"
 #include "simulator.h"
@@ -88,7 +90,7 @@ void I2CRam::initialize()
 {
     TwiModule::initialize();
 
-    if( !m_persistent ) m_ram.fill( 0 );
+    if( !m_persistent ) std::fill( m_ram.begin(), m_ram.end(), 0 );
 
     m_addrPtr = 0;
     m_phase = 3;
@@ -162,7 +164,7 @@ void I2CRam::writeByte() // Read from RAM
 void I2CRam::setMem( QString m )
 {
     if( m.isEmpty() ) return;
-    MemData::setMem( &m_ram, m );
+    MemData::setMem( &m_ram, m.toStdString() );
 }
 
 QString I2CRam::getMem()
@@ -170,7 +172,7 @@ QString I2CRam::getMem()
     QString m;
     if( !m_persistent ) return m;
 
-    return MemData::getMem( &m_ram );
+    return QString::fromStdString( MemData::getMem( &m_ram ) );
 }
 
 void I2CRam::setRSize( int size )

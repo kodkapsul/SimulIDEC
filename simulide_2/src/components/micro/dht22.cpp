@@ -3,7 +3,7 @@
  *                                                                         *
  ***( see copyright.txt file at root folder )*******************************/
 
-#include <QtMath>
+#include <cmath>
 #include <QPainter>
 #include <QGraphicsProxyWidget>
 
@@ -182,7 +182,7 @@ void Dht22::calcData()
     uint64_t tempI, tempD, humiI, humiD;
     if( m_DHT22 )
     {
-        uint64_t temp = qFabs( m_temp*10 );
+        uint64_t temp = std::fabs( m_temp*10 );
         if( m_temp < 0 ) temp |= 1<<15;
         tempI = temp >> 8;
         tempD = temp & 0xFF;

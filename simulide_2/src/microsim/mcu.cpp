@@ -9,6 +9,9 @@
 #include <QFileDialog>
 #include <QMessageBox>
 #include <QSettings>
+#include <vector>
+
+#include <algorithm>
 
 #include "mcu.h"
 #include "cpu8bits.h"
@@ -93,31 +96,33 @@ Mcu::Mcu( QString type, QString id, QString device )
 
     addPropGroup( { tr("Main"), {},0} );
 
-    m_device = m_name;
-    if( m_device.contains("@") ) m_device = m_device.split("@").last(); // MCU in Subcircuit
+    m_device = m_name.toStdString();
+    const std::string::size_type subcircuit = m_device.find_last_of( '@' );
+    if( subcircuit != std::string::npos ) m_device = m_device.substr( subcircuit + 1 ); // MCU in Subcircuit
 
-    if( m_device.startsWith("p") ) // PICs TODELETE
+    if( !m_device.empty() && m_device.front() == 'p' ) // PICs TODELETE
     {
-        if( m_device.endsWith("a") ) m_device.remove( m_device.size()-1, 1 );
-        m_device.replace("f", "F");
+        if( m_device.back() == 'a' ) m_device.pop_back();
+        for( char& c : m_device ) if( c == 'f' ) c = 'F';
     }
 
-    setName( m_device );
+    device = QString::fromStdString( m_device );
+    setName( device );
 
      // Search in Circuit folder
     QDir mcuDir = QFileInfo( Circuit::self()->getFilePath() ).absoluteDir();
-    QString baseFile = mcuDir.absoluteFilePath( m_device+"/"+m_device );
+    QString baseFile = mcuDir.absoluteFilePath( device+"/"+device );
     QString mcuFile = baseFile+".mcu";
     if( !QFile::exists( mcuFile ) )
     {
-        baseFile = mcuDir.absoluteFilePath( "data/"+m_device+"/"+m_device );
+        baseFile = mcuDir.absoluteFilePath( "data/"+device+"/"+device );
         mcuFile = baseFile+".mcu";
     }
 
     if( !QFile::exists( mcuFile ) ) // Not found in Circuit folder, check if Defined in xml file
     {
         baseFile = "";
-        QString xmlFile = ComponentList::self()->getDataFile( m_device );
+        QString xmlFile = ComponentList::self()->getDataFile( device );
 
         if( QFile::exists( xmlFile ) )
         {
@@ -139,11 +144,11 @@ Mcu::Mcu( QString type, QString id, QString device )
                 while( !node.isNull() )
                 {
                     QDomElement element = node.toElement();
-                    if( element.attribute("name") == m_device )
+                    if( element.attribute("name") == device )
                     {
                         QFileInfo fi( xmlFile );
 
-                        QString pkg = m_device+"/"+m_device;
+                        QString pkg = device+"/"+device;
                         QString dat = pkg;
 
                         if( element.hasAttribute("package") ) pkg = element.attribute("package");
@@ -164,7 +169,7 @@ Mcu::Mcu( QString type, QString id, QString device )
     }
     if( !QFile::exists( mcuFile ) ){
         QDir mcuDir;
-        QString folder = ComponentList::self()->getFileDir( m_device );
+        QString folder = ComponentList::self()->getFileDir( device );
 
         if( !folder.isEmpty() ) // Found in folder (no xml file)
         {
@@ -173,10 +178,10 @@ Mcu::Mcu( QString type, QString id, QString device )
         else              // Try to find a "data" folder in Circuit folder
         {
             mcuDir = QFileInfo( Circuit::self()->getFilePath() ).absoluteDir();
-            folder = "data/"+m_device;
+            folder = "data/"+device;
         }
-        mcuFile = mcuDir.absoluteFilePath( folder+"/"+m_device+".mcu" );
-        baseFile = mcuDir.absoluteFilePath( folder+"/"+m_device );
+        mcuFile = mcuDir.absoluteFilePath( folder+"/"+device+".mcu" );
+        baseFile = mcuDir.absoluteFilePath( folder+"/"+device );
     }
 
     if( !baseFile.isEmpty() )
@@ -184,7 +189,7 @@ Mcu::Mcu( QString type, QString id, QString device )
         m_dataFile = mcuFile; //+".mcu";
         if( !QFileInfo::exists( m_dataFile ) )
         {
-            qDebug() <<"Mcu::Mcu Files not found for:"<< m_device;
+            qDebug() <<"Mcu::Mcu Files not found for:"<< device;
             qDebug() << m_dataFile;
             m_error = 1;
             return;
@@ -193,17 +198,17 @@ Mcu::Mcu( QString type, QString id, QString device )
         QString pkgeFile = baseFile+".package";
         if( QFileInfo::exists( pkgeFile ) ){
             QString pkgStr = fileToString( pkgeFile, "Mcu::Mcu" );
-            m_packageList["1- "+m_device+"_DIP"] = convertPackage( pkgStr );
+            m_packageList["1- "+device+"_DIP"] = convertPackage( pkgStr );
         }
         QString pkgFileLS = baseFile+"_LS.package";
         if( QFileInfo::exists( pkgFileLS ) ){
             QString pkgStr = fileToString( pkgFileLS, "Mcu::Mcu" );
-            m_packageList["2- "+m_device+"_LS"] = convertPackage( pkgStr );
+            m_packageList["2- "+device+"_LS"] = convertPackage( pkgStr );
         }
     }
 
     if( m_packageList.isEmpty() ){
-        qDebug() << "Mcu::Mcu: No Packages found for"<<m_device<<Qt::endl;
+        qDebug() << "Mcu::Mcu: No Packages found for"<<device<<Qt::endl;
         m_error = 1;
         return;
     }
@@ -429,7 +434,6 @@ QString Mcu::getPGM()
     if( m_savePGM )
     {
         QString pgmStr;
-        QVector<int> pgm;
         for( uint16_t val : m_eMcu.m_progMem ) pgmStr += QString::number( val )+",";
 
         return pgmStr;
@@ -453,11 +457,11 @@ void Mcu::setPGM( QString pgm )
 void Mcu::setEeprom( QString eep )
 {
     if( eep.isEmpty() ) return;
-    QVector<int> eeprom;
+    std::vector<int> eeprom;
     QStringList list = eep.split(",");
-    for( QString val : list ) eeprom.append( val.toUInt() );
+    for( QString val : list ) eeprom.push_back( val.toUInt() );
 
-    if( eeprom.size() > 0 ) m_eMcu.setEeprom( &eeprom );
+    if( !eeprom.empty() ) m_eMcu.setEeprom( eeprom );
 }
 
 QString Mcu::getEeprom()  // Used by property, stripped to last written value.
@@ -481,13 +485,17 @@ QString Mcu::getEeprom()  // Used by property, stripped to last written value.
 
 void Mcu::loadEEPROM()
 {
-   QVector<int>* eeprom = m_eMcu.eeprom();
+   std::vector<int>* eeprom = m_eMcu.eeprom();
    MemData::loadData( eeprom, false );
-   m_eMcu.setEeprom( eeprom );
+   m_eMcu.setEeprom( *eeprom );
    if( m_mcuMonitor ) m_mcuMonitor->tabChanged( 1 );
 }
 
-void Mcu::saveEEPROM() { MemData::saveData( m_eMcu.eeprom() ); }
+void Mcu::saveEEPROM()
+{
+    const std::vector<int>* eeprom = m_eMcu.eeprom();
+    MemData::saveData( eeprom );
+}
 
 void Mcu::slotLoad()
 {
@@ -524,7 +532,7 @@ bool Mcu::load( QString fileName )
     if( Simulator::self()->simState() > SIM_STARTING )  CircuitWidget::self()->powerCircOff();
 
     int size = m_eMcu.flashSize();
-    QVector<int> pgm( size );
+    std::vector<int> pgm( size );
     for( int i=0; i<size; ++i ) pgm[i] = m_eMcu.getFlashValue( i );
 
     if( !MemData::loadFile( &pgm, cleanPathAbs, false, m_eMcu.m_wordSize*8, &m_eMcu ) )

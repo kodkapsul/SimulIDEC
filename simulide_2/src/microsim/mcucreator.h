@@ -6,6 +6,7 @@
 #pragma once
 
 #include <string>
+#include <vector>
 
 class Mcu;
 class eMcu;
@@ -74,7 +75,7 @@ class McuCreator
 
         static McuTwi* m_twi;
         static McuSpi* m_spi;
-        static QList<DisplayArea*> m_displays;
+        static std::vector<DisplayArea*> m_displays;
 
         static bool m_console;
 

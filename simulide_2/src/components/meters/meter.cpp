@@ -3,7 +3,7 @@
  *                                                                         *
  ***( see copyright.txt file at root folder )*******************************/
 
-#include <QtMath>
+#include <cmath>
 #include <QFont>
 #include <QPainter>
 
@@ -63,7 +63,7 @@ void Meter::updateStep()
     QString sign = " ";
     QString mult = " ";
     int decimals = 3;
-    double value = qFabs(m_dispValue);
+    double value = std::fabs(m_dispValue);
 
     if( value < 1e-9 ) value = 0;
     else{

@@ -68,7 +68,7 @@ void PicVref::configureA( uint8_t newVRCON )
         }
         m_pinOut->setExtraSource( vddAdmit, gndAdmit );
     }
-    if( !m_callBacks.isEmpty() )
+    if( !m_callBacks.empty() )
     { for( McuModule* mod : m_callBacks ) mod->callBackDoub( m_vref ); }
 }
 
@@ -116,7 +116,7 @@ void PicVrefE::configureA( uint8_t newFVRCON )
     }
     if( m_dacVref > vdd ) m_dacVref = vdd;
 
-    if( !m_callBacks.isEmpty() )
+    if( !m_callBacks.empty() )
     { for( McuModule* mod : m_callBacks ) mod->callBack(); }
 }
 

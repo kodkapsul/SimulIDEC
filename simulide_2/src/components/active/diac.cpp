@@ -4,7 +4,7 @@
  ***( see copyright.txt file at root folder )*******************************/
 
 #include <QPainter>
-#include <QtMath>
+#include <cmath>
 #include <QDebug>
 
 #include "diac.h"
@@ -134,8 +134,8 @@ void Diac::voltChanged()
     double current = m_resistor->current();// - m_diode2->getCurrent();
     bool state = m_state;
 
-    if( qFabs(current) < m_holdCurr ) state = false; /// Mingw needs qFabs
-    if( qFabs(voltage) > m_brkVolt  ) state = true;
+    if( std::fabs(current) < m_holdCurr ) state = false;
+    if( std::fabs(voltage) > m_brkVolt  ) state = true;
 
     if( m_state == state ) return;
     Simulator::self()->notCorverged();

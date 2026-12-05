@@ -7,7 +7,7 @@
 #include <QFileInfo>
 #include <QFileDialog>
 #include <QDir>
-#include <QtMath>
+#include <cmath>
 #include <QDebug>
 
 #include "wavegen.h"
@@ -200,7 +200,7 @@ void WaveGen::runEvent()
 
 void WaveGen::genSine()
 {
-    m_time = qDegreesToRadians( (double)m_time*360/m_psPerCycleDbl );
+    m_time = (double)m_time*360/m_psPerCycleDbl * std::acos(-1.0) / 180.0;
     m_vOut = sin( m_time )/2+0.5;
 }
 

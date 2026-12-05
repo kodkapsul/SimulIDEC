@@ -3,7 +3,7 @@
  *                                                                         *
  ***( see copyright.txt file at root folder )*******************************/
 
-#include <QtMath>
+#include <cmath>
 
 #include "e-led.h"
 #include "e-pin.h"
@@ -101,7 +101,7 @@ void eLed::updateBright()
 
     if( Simulator::self()->isPauseDebug() )
     {
-        double bright = qPow( m_current/m_maxCurrent, 1.0/2.0 );
+        double bright = std::pow( m_current/m_maxCurrent, 1.0/2.0 );
         m_intensity  = uint32_t(bright*255);
     }
     else{
@@ -111,7 +111,7 @@ void eLed::updateBright()
         if( m_lastPeriod > psPF/2 ) // Update 2 times per frame
         {
             m_avgCurrent = m_totalCurrent/m_lastPeriod;
-            m_brightness = qPow( m_avgCurrent/m_maxCurrent, 1.0/2.0 );
+            m_brightness = std::pow( m_avgCurrent/m_maxCurrent, 1.0/2.0 );
 
             m_totalCurrent  = 0;
             m_lastPeriod = 0;

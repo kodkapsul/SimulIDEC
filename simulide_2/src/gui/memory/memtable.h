@@ -7,6 +7,8 @@
 
 #include <QWidget>
 
+#include <vector>
+
 #include "ui_memtable.h"
 
 class Component;
@@ -19,8 +21,8 @@ class MemTable : public QWidget, private Ui::MemTable
     public:
         MemTable( QWidget* parent=0, int dataSize=256, int wordBytes=1 );
 
-        void updateTable( QVector<int>* data );
-        void setData( QVector<int>* data, int wordBytes=1 );
+        void updateTable( std::vector<int>* data );
+        void setData( std::vector<int>* data, int wordBytes=1 );
         void setValue( int address, int val );
         void setCellBytes( int bytes );
         void setAddrSelected( int addr ,bool jump );
@@ -41,7 +43,7 @@ class MemTable : public QWidget, private Ui::MemTable
         void setCellValue( int address, int val );
         void cellClicked( int row, int col );
         QString valToHex( int val, int bytes );
-        QVector<int> toIntVector();
+        std::vector<int> toIntVector();
 
         int m_updtCount;
         int m_dataSize;
@@ -55,5 +57,5 @@ class MemTable : public QWidget, private Ui::MemTable
         bool m_canSaveLoad;
 
         QTableWidgetItem* m_hoverItem;
-        QVector<int>* m_data;
+        std::vector<int>* m_data;
 };

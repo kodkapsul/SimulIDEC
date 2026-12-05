@@ -4,7 +4,7 @@
  ***( see copyright.txt file at root folder )*******************************/
 
 #include <QPainter>
-#include <QtMath>
+#include <cmath>
 
 #include "servo.h"
 #include "itemlibrary.h"
@@ -97,7 +97,7 @@ void Servo::updateStep()
         double updateTime = (step - m_lastUpdate)/1e6;
         double maxMove    = updateTime/m_speed*60; // Maximum to move since last update
         double deltaPos   = m_targetPos - m_pos;
-        double absDeltaPos = qFabs( deltaPos );
+        double absDeltaPos = std::fabs( deltaPos );
 
         if( absDeltaPos > maxMove ) deltaPos = absDeltaPos/deltaPos*maxMove; // keep sign of deltaPos
         m_pos += deltaPos;

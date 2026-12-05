@@ -259,8 +259,8 @@ void DynamicMemory::setRowAddrBits( int rowAddrBits )
     setAddrBits( bits );
     m_rowAddrBits = rowAddrBits;
 
-    m_ram.resize( pow( 2, m_rowAddrBits + m_colAddrBits ) );  // this is the second resize, because there is the first resize in function setAddrBits
-    m_rowLastRefresh.resize( pow( 2, m_rowAddrBits ) );
+    m_ram.resize( static_cast<std::size_t>( pow( 2, m_rowAddrBits + m_colAddrBits ) ) );  // this is the second resize, because there is the first resize in function setAddrBits
+    m_rowLastRefresh.resize( static_cast<std::size_t>( pow( 2, m_rowAddrBits ) ) );
 }
 
 void DynamicMemory::setColAddrBits( int colAddrBits )
@@ -275,7 +275,7 @@ void DynamicMemory::setColAddrBits( int colAddrBits )
     setAddrBits( bits );
     m_colAddrBits = colAddrBits;
     
-    m_ram.resize( pow( 2, m_rowAddrBits + m_colAddrBits ) );
+    m_ram.resize( static_cast<std::size_t>( pow( 2, m_rowAddrBits + m_colAddrBits ) ) );
 }
 
 void DynamicMemory::setAddrBits( int bits )
@@ -284,7 +284,7 @@ void DynamicMemory::setAddrBits( int bits )
     if( bits == 0 ) bits = 8;
     if( bits > 24 ) bits = 24;
 
-    m_ram.resize( pow( 2, bits ) );
+    m_ram.resize( static_cast<std::size_t>( pow( 2, bits ) ) );
     
     if( Simulator::self()->isRunning() ) CircuitWidget::self()->powerCircOff();
     
@@ -384,7 +384,7 @@ void DynamicMemory::saveData() { MemData::saveData( &m_ram, m_dataBits ); }
 
 void DynamicMemory::slotShowTable()
 {
-    MemData::showTable( m_ram.size(), m_dataBytes );
+    MemData::showTable( static_cast<int>( m_ram.size() ), m_dataBytes );
     m_memTable->setWindowTitle( "DRAM: "+idLabel() );
     m_memTable->setData( &m_ram, m_dataBytes );
 }

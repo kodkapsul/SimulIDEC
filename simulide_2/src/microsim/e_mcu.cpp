@@ -225,12 +225,12 @@ void eMcu::forceFreq( double freq )
     m_freq = freq;
 }
 
-void eMcu::setEeprom( QVector<int>* eep )
+void eMcu::setEeprom( const std::vector<int>& eep )
 {
     int size = m_romSize;
-    if( eep->size() < size ) size = eep->size();
+    if( eep.size() < static_cast<std::size_t>( size ) ) size = static_cast<int>( eep.size() );
 
-    for( int i=0; i<size; ++i ) setRomValue( i, eep->at(i) );
+    for( int i=0; i<size; ++i ) setRomValue( i, eep[i] );
 }
 
 McuTimer* eMcu::getTimer( std::string name )

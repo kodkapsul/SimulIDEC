@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <string>
+
 #include "e_mcu.h"
 #include "chip.h"
 #include "linker.h"
@@ -89,7 +91,7 @@ class Mcu : public Chip, public Linker
         void updateStep() override;
         void voltChanged() override;
 
-        QString device() { return m_device; }
+        QString device() { return QString::fromStdString( m_device ); }
         bool isScripted() { return m_scripted; }
         Cpu8bits* cpu() { return m_eMcu.cpu(); }
 
@@ -144,15 +146,13 @@ class Mcu : public Chip, public Linker
         int m_serialMon;
 
         QString m_lastFirmDir;  // Last firmware folder used
-        QString m_device;       // Name of device
+        std::string m_device;   // Name of device
         QString m_subcFolder;   // Subcircuit path
 
         eMcu m_eMcu;
 
         IoPin*  m_resetPin;
         McuPin* m_portRstPin;
-
-        QList<Pin*> m_pinList;
 
         MCUMonitor* m_mcuMonitor;
 

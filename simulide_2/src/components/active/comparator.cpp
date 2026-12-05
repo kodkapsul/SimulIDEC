@@ -5,7 +5,6 @@
 
 #include <QPainter>
 
-#include <QtMath>
 
 #include "comparator.h"
 #include "itemlibrary.h"
